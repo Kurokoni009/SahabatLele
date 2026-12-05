@@ -17,7 +17,7 @@ class Lele(ABC):
         return self._jumlah
 
     def ubah_jumlah(self, selisih: int) -> int:
-        hasil = self._jumlah = int(selisih)
+        hasil = self._jumlah + int(selisih)
         self._jumlah = max(0, hasil)
         return self._jumlah
 
@@ -33,10 +33,10 @@ class LeleBongsor(Lele):
     def __init__(self, jumlah: int, ukuran_rata2: float) -> None:
         super().__init__("LeleBongsor", jumlah, ukuran_rata2)
 
-    def tumbuh(self, pekan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
+    def tumbuh(self, pakan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
         if self._jumlah <= 0:
             return
-        laju = 1.0 if pekan_cukup else 0.35
+        laju = 1.0 if pakan_cukup else 0.35
         self.ukuran_rata2 += laju * max(0.1, faktor_lingkungan)
 
     def hitung_kerentanan_kanibal(self) -> float:
@@ -46,10 +46,10 @@ class LeleNormal(Lele):
     def __init__(self, jumlah: int, ukuran_rata2: float) -> None:
         super().__init__("LeleNormal", jumlah, ukuran_rata2)
 
-    def tumbuh(self, pekan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
+    def tumbuh(self, pakan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
         if self._jumlah <= 0:
             return
-        laju = 0.75 if pekan_cukup else 0.25
+        laju = 0.75 if pakan_cukup else 0.25
         self.ukuran_rata2 += laju * max(0.1, faktor_lingkungan)
 
     def hitung_kerentanan_kanibal(self) -> float:
@@ -59,10 +59,10 @@ class LeleKuntet(Lele):
     def __init__(self, jumlah: int, ukuran_rata2: float) -> None:
         super().__init__("LeleKuntet", jumlah, ukuran_rata2)
 
-    def tumbuh(self, pekan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
+    def tumbuh(self, pakan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
         if self._jumlah <= 0:
             return
-        laju = 0.35 if pekan_cukup else 0.1
+        laju = 0.35 if pakan_cukup else 0.1
         self.ukuran_rata2 += laju * max(0.1, faktor_lingkungan)
 
     def hitung_kerentanan_kanibal(self) -> float:
