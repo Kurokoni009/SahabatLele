@@ -1,13 +1,3 @@
-"""Kolam virtual (Canvas) dengan ikan lele pixel art yang beranimasi.
-
-Prinsip: animasi adalah CERMIN data simulasi.
-  - Jumlah ikon per kategori = jumlah ikan dari SimulatorEngine, dibagi skala
-    (1 ikon = k ekor, supaya kolam berisi ratusan ikan tetap terbaca).
-  - Ukuran sprite mengikuti ukuran rata-rata kategori dari engine.
-  - Indikator kanibalisme dan sortir muncul hanya ketika engine melaporkannya.
-Animasi memakai Tkinter `after` dan hanya berjalan antara start() dan stop(),
-sehingga berhenti saat simulasi dijeda atau halaman tidak ditampilkan.
-"""
 from __future__ import annotations
 
 import math
@@ -19,7 +9,7 @@ from PIL import ImageTk
 
 from ui import sprites, theme
 
-INTERVAL_MS = 33          # ~30 fps
+INTERVAL_MS = 33
 KEPADATAN_RUMPUT = 60
 
 
@@ -31,7 +21,7 @@ class _Ikan:
     vx: float
     vy: float
     fase: float
-    g: float = 1.0              # faktor ukuran tampil (mengejar target)
+    g: float = 1.0
     g_target: float = 1.0
     frame: int = 0
     hadap_kanan: bool = True
@@ -67,14 +57,12 @@ class PondView(tk.Canvas):
         self.bind("<Configure>", self._saat_ubah_ukuran)
         self._gambar_latar()
 
-    # ------------------------------------------------------------------ API
     def atur_kolam(self, jenis: str) -> None:
         self.jenis = jenis
         self._gambar_latar()
 
     def mulai_sesi(self, jumlah: dict[str, int], ukuran: dict[str, float],
                    ukuran_awal: dict[str, float] | None = None) -> None:
-        """Mengosongkan kolam lalu mengisinya sesuai data engine."""
         for f in self.ikan:
             self.delete(f.item)
         self.ikan.clear()
@@ -94,15 +82,12 @@ class PondView(tk.Canvas):
 
     @classmethod
     def _faktor_ukuran(cls, kat: str, u: float, u0: float) -> float:
-        """Ukuran tampil = ukuran awal (relatif terhadap acuan) x pertumbuhan.
-        Pertumbuhan menjenuh (maks sekitar 1,5x) supaya ikan tetap muat di kolam."""
         if u0 <= 0:
             return 1.0
         rel = max(0.75, min(1.35, (u0 / cls._UKURAN_ACUAN[kat]) ** 0.4))
         return rel * (1.0 + 0.5 * (1.0 - math.exp(-max(0.0, u - u0) / u0)))
 
     def sinkron(self, jumlah: dict[str, int], ukuran: dict[str, float]) -> None:
-        """Menyamakan kolam dengan data: tambah/kurangi ikon, perbarui ukuran."""
         for kat in sprites.BENTUK:
             target = self._jumlah_ikon(jumlah.get(kat, 0))
             hidup = [f for f in self.ikan if f.kat == kat and f.mati_mulai is None]
@@ -123,7 +108,6 @@ class PondView(tk.Canvas):
         return self._after is not None
 
     def terapkan_peristiwa(self, ev, durasi_tick: int = 36) -> None:
-        """Menampilkan satu hari simulasi: kanibalisme, sortir, dan perubahan jumlah."""
         durasi_tick = max(10, int(durasi_tick))
         korban_ikon: list[_Ikan] = []
         if ev.korban > 0 and ev.kategori_korban:
@@ -131,7 +115,6 @@ class PondView(tk.Canvas):
                             if f.kat == ev.kategori_korban and f.mati_mulai is None]
             target = self._jumlah_ikon(ev.jumlah.get(ev.kategori_korban, 0))
             hilang = max(0, len(hidup_korban) - target)
-            # beri sorotan minimal 1 ikon; tampilkan maksimal 3 agar tidak ramai
             n_sorot = min(3, max(1, hilang), len(hidup_korban))
             korban_ikon = self._rng.sample(hidup_korban, n_sorot) if hidup_korban else []
             for f in korban_ikon[:hilang]:
@@ -171,7 +154,6 @@ class PondView(tk.Canvas):
         self.stop()
         super().destroy()
 
-    # ------------------------------------------------------------ ukuran
     def _saat_ubah_ukuran(self, e) -> None:
         if e.width < 50 or e.height < 50:
             return
@@ -186,11 +168,9 @@ class PondView(tk.Canvas):
             self._render_semua()
 
     def _air(self) -> tuple[float, float, float, float]:
-        """Kotak air (x0, y0, x1, y1)."""
         m = 22
         return m, m, self._lw - m, self._lh - m
 
-    # ------------------------------------------------------------ latar
     def _gambar_latar(self) -> None:
         self.delete("bg")
         self.delete("ombak")
@@ -200,42 +180,35 @@ class PondView(tk.Canvas):
         bingkai = {"Terpal": (theme.WATER_DEEP, theme.WATER_DARK),
                    "Beton": ("#A9A598", "#C9C5B8"),
                    "Tanah": (theme.BROWN_DARK, theme.BROWN)}[self.jenis]
-        # rumput di luar kolam
         for _ in range(KEPADATAN_RUMPUT):
             gx, gy = rng.randrange(0, w, 4), rng.randrange(0, h, 4)
             if x0 - 14 < gx < x1 + 14 and y0 - 14 < gy < y1 + 14:
                 continue
             self.create_rectangle(gx, gy, gx + 4, gy - 8, fill=theme.SAGE, outline="", tags="bg")
             self.create_rectangle(gx + 4, gy, gx + 8, gy - 5, fill=theme.SAGE_DARK, outline="", tags="bg")
-        # bingkai kolam
         self.create_rectangle(x0 - 12, y0 - 12, x1 + 12, y1 + 12, fill=bingkai[0], outline="", tags="bg")
         self.create_rectangle(x0 - 8, y0 - 8, x1 + 8, y1 + 8, fill=bingkai[1], outline="", tags="bg")
-        if self.jenis == "Beton":      # garis sambungan beton
+        if self.jenis == "Beton":
             for gx in range(int(x0), int(x1), 60):
                 self.create_rectangle(gx, y0 - 8, gx + 2, y0 - 4, fill=bingkai[0], outline="", tags="bg")
                 self.create_rectangle(gx, y1 + 4, gx + 2, y1 + 8, fill=bingkai[0], outline="", tags="bg")
-        # air: pita datar
         self.create_rectangle(x0, y0, x1, y1, fill=theme.WATER, outline="", tags="bg")
         self.create_rectangle(x0, y0, x1, y0 + 10, fill=theme.WATER_DARK, outline="", tags="bg")
         self.create_rectangle(x0, y1 - 26, x1, y1, fill="#559A97", outline="", tags="bg")
-        # dasar kolam + kerikil
         for _ in range(26):
             px = rng.randrange(int(x0) + 4, int(x1) - 12, 4)
             py = rng.randrange(int(y1) - 20, int(y1) - 4, 4)
             warna = rng.choice([theme.SAND, theme.BROWN_LIGHT, "#9DB9A8"])
             self.create_rectangle(px, py, px + 8, py + 4, fill=warna, outline="", tags="bg")
-        # tanaman air
         for px in (x0 + 30, x0 + 46, x1 - 60, x1 - 40, (x0 + x1) // 2 - 10):
             tinggi = rng.choice([22, 30, 38])
             for s in range(0, tinggi, 6):
                 dx = 4 if (s // 6) % 2 else 0
                 self.create_rectangle(px + dx, y1 - 8 - s, px + dx + 4, y1 - 2 - s,
                                       fill=theme.SAGE_DARK, outline="", tags="bg")
-        # daun teratai
         for px, py in ((x0 + 90, y0 + 36), (x1 - 120, y0 + 44)):
             self.create_oval(px, py, px + 34, py + 14, fill=theme.SAGE, outline=theme.SAGE_DARK, tags="bg")
         self.tag_lower("bg")
-        # gelombang kecil yang bergeser
         self._ombak = []
         for _ in range(9):
             ox = rng.uniform(x0, x1 - 30)
@@ -263,7 +236,6 @@ class PondView(tk.Canvas):
                              font=theme.font_mono(10), tags="hud")
         self.tag_raise("hud")
 
-    # ------------------------------------------------------------ ikan
     def _buat_ikan(self, kat: str) -> _Ikan:
         x0, y0, x1, y1 = self._air()
         kecepatan = {"LeleBongsor": 0.7, "LeleNormal": 0.95, "LeleKuntet": 1.3}[kat]
@@ -296,7 +268,6 @@ class PondView(tk.Canvas):
         f.lebar, f.tinggi = foto.width(), foto.height()
         self.itemconfigure(f.item, image=foto)
 
-    # ------------------------------------------------------------ efek
     def _mulai_sortir(self, durasi: int) -> None:
         x0, y0, x1, y1 = self._air()
         tray = (x1 - (x1 - x0) * 0.46, y1 - (y1 - y0) * 0.52, x1 - 22, y1 - 52)
@@ -318,7 +289,6 @@ class PondView(tk.Canvas):
             return 1.0
         return self._halus(1 - (u - 0.65) / 0.35)
 
-    # ------------------------------------------------------------ loop
     def _tick(self) -> None:
         self._after = None
         self._t += 1
@@ -406,7 +376,7 @@ class PondView(tk.Canvas):
                                       outline="", tags=("fx", "bak"))
                 self.create_text((tx0 + tx1) / 2, ty0 - 16, text="BAK SORTIR",
                                  fill=theme.BROWN_DARK, font=theme.font_mono(11, True), tags="fx")
-            if u < 0.35:                       # jaring menyapu kolam
+            if u < 0.35:
                 nx = x0 + (x1 - x0) * (u / 0.35)
                 self.create_rectangle(nx - 4, y0, nx + 4, y1, fill=theme.BROWN_DARK, outline="", tags="fx")
                 for yy in range(int(y0), int(y1), 14):
@@ -450,7 +420,7 @@ class PondView(tk.Canvas):
         for e in selesai:
             self._efek.remove(e)
         self.tag_raise("fx")
-        if self.find_withtag("bak"):       # bak sortir berada DI BAWAH ikan
+        if self.find_withtag("bak"):
             for f in self.ikan:
                 self.tag_raise(f.item)
             self.tag_lower("bak", self.ikan[0].item if self.ikan else "fx")

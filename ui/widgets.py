@@ -1,4 +1,3 @@
-"""Komponen UI bersama (kartu, kolom isian, gauge, meter, tabel, notifikasi)."""
 from __future__ import annotations
 
 import tkinter as tk
@@ -10,7 +9,6 @@ import customtkinter as ctk
 from ui import sprites, theme
 
 
-# ---------------------------------------------------------------- dasar
 def kartu(master, **kw) -> ctk.CTkFrame:
     kw.setdefault("fg_color", theme.PANEL)
     kw.setdefault("border_color", theme.LINE)
@@ -91,7 +89,6 @@ def judul_kartu(master, nomor: str, teks: str) -> ctk.CTkFrame:
     return f
 
 
-# ---------------------------------------------------------------- ikon ikan
 _ikon_cache: dict[tuple, ctk.CTkImage] = {}
 
 
@@ -107,7 +104,6 @@ def label_ikan(master, kategori: str, lebar: int = 64) -> ctk.CTkLabel:
     return ctk.CTkLabel(master, text="", image=ikon_ikan(kategori, lebar), fg_color="transparent")
 
 
-# ---------------------------------------------------------------- kartu statistik
 class KartuStat(ctk.CTkFrame):
     def __init__(self, master, judul: str, nilai: str = "–", sub: str = "",
                  warna: str = theme.SAGE, kategori: str | None = None, **kw) -> None:
@@ -132,7 +128,6 @@ class KartuStat(ctk.CTkFrame):
         self._sub.configure(text=sub)
 
 
-# ---------------------------------------------------------------- gauge survival rate
 class GaugeSurvival(tk.Canvas):
     def __init__(self, master, ukuran: int = 190, **kw) -> None:
         super().__init__(master, width=ukuran, height=ukuran, bg=theme.PANEL,
@@ -157,7 +152,6 @@ class GaugeSurvival(tk.Canvas):
                          font=theme.font(11))
 
 
-# ---------------------------------------------------------------- meter risiko
 class MeterRisiko(tk.Canvas):
     WARNA = [theme.SAGE, theme.AMBER, theme.DANGER]
 
@@ -174,12 +168,10 @@ class MeterRisiko(tk.Canvas):
             warna = self.WARNA[i] if i < aktif else theme.PANEL_ALT
             self.create_rectangle(i * (w + 4), 4, i * (w + 4) + w, 22, fill=warna,
                                   outline=theme.LINE if i >= aktif else "", width=1)
-        # penunjuk kecil
         px = max(4, min(self.lebar - 4, nilai * self.lebar))
         self.create_polygon(px - 5, 0, px + 5, 0, px, 7, fill=theme.TEXT, outline="")
 
 
-# ---------------------------------------------------------------- tabel (ttk, bergaya)
 _gaya_terpasang = False
 
 
@@ -225,9 +217,7 @@ class Tabel(ctk.CTkFrame):
                              tags=tag_baris[i] if tag_baris else ())
 
 
-# ---------------------------------------------------------------- notifikasi
 class Notifikasi(ctk.CTkFrame):
-    """Pesan singkat yang muncul di pojok kanan bawah lalu hilang sendiri."""
     GAYA = {
         "info": (theme.SAGE_LIGHT, theme.SAGE_DEEP, theme.SAGE),
         "sukses": (theme.SAGE_LIGHT, theme.SAGE_DEEP, theme.SAGE_DARK),
@@ -254,7 +244,6 @@ class Notifikasi(ctk.CTkFrame):
 
 
 def kotak_galat(master) -> ctk.CTkFrame:
-    """Kotak merah di dalam form untuk menampilkan pesan validasi."""
     f = ctk.CTkFrame(master, fg_color=theme.DANGER_LIGHT, border_color=theme.DANGER,
                      border_width=2, corner_radius=6)
     f.teks = ctk.CTkLabel(f, text="", font=theme.font(12, True), text_color="#7A2D1E",

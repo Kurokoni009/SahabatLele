@@ -1,4 +1,3 @@
-"""Halaman C: Simulasi kolam. Semua angka dan gerak ikan berasal dari SimulatorEngine."""
 from __future__ import annotations
 
 import tkinter as tk
@@ -36,7 +35,6 @@ class HalamanSimulasi(Halaman):
         b.grid_columnconfigure(1, weight=0, minsize=350)
         b.grid_rowconfigure(0, weight=1)
 
-        # ---- kiri: kolam + legenda + riwayat kejadian
         kiri = ctk.CTkFrame(b, fg_color="transparent")
         kiri.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
         kiri.grid_rowconfigure(0, weight=1)
@@ -62,7 +60,6 @@ class HalamanSimulasi(Halaman):
         self.catatan.tag_config("kanibal", foreground=theme.DANGER)
         self.catatan.tag_config("sortir", foreground=theme.BROWN_DARK)
 
-        # ---- kanan: panel kendali
         kanan = ctk.CTkScrollableFrame(b, fg_color="transparent", width=330,
                                        scrollbar_button_color=theme.BROWN_LIGHT)
         kanan.grid(row=0, column=1, sticky="nsew")
@@ -70,7 +67,6 @@ class HalamanSimulasi(Halaman):
         self._bangun_populasi(kanan)
         self._bangun_status(kanan)
 
-    # ------------------------------------------------------------ panel
     def _bangun_kendali(self, p) -> None:
         k = kartu(p)
         k.pack(fill="x", pady=(0, 8))
@@ -96,7 +92,7 @@ class HalamanSimulasi(Halaman):
         segmen(row2, ["1x", "2x", "4x"], self.kecepatan, self._ganti_kecepatan, 160).pack(side="left")
         self.btn_hasil = tombol(k, "Lihat Hasil", self._lihat_hasil, "cokelat", 302, 38)
         self.sinyal_cfg = petunjuk(k, "", 300)
-        self._penutup = ctk.CTkFrame(k, fg_color="transparent", width=1, height=8)   # selalu terpasang
+        self._penutup = ctk.CTkFrame(k, fg_color="transparent", width=1, height=8)
         self._penutup.pack()
 
     def _bangun_populasi(self, p) -> None:
@@ -146,7 +142,6 @@ class HalamanSimulasi(Halaman):
         self.ket_risiko = petunjuk(k, "", 300)
         self.ket_risiko.pack(fill="x", padx=14, pady=(0, 12))
 
-    # ------------------------------------------------------------ siklus hidup halaman
     def on_show(self) -> None:
         cfg = self.app.data.cfg
         if self.sesi is None or (self.sesi.hari == 0 and self.sesi.cfg != cfg):
@@ -163,7 +158,6 @@ class HalamanSimulasi(Halaman):
             self._jeda()
         self.kolam.stop()
 
-    # ------------------------------------------------------------ kendali
     def _buat_sesi(self) -> bool:
         self._batalkan_jadwal()
         self.berjalan = False
@@ -195,7 +189,6 @@ class HalamanSimulasi(Halaman):
             self.app.notifikasi.tampil("Simulasi diulang dari hari pertama.", "info", 2.5)
 
     def mulai_otomatis(self) -> None:
-        """Dipanggil dari Dashboard/Konfigurasi: mulai dari awal dan langsung jalan."""
         if self.sesi is None or self.sesi.hari > 0 or self.sesi.cfg != self.app.data.cfg:
             if not self._buat_sesi():
                 return
@@ -222,7 +215,7 @@ class HalamanSimulasi(Halaman):
     def _jeda(self) -> None:
         self.berjalan = False
         self._batalkan_jadwal()
-        self.kolam.stop()                       # animasi ikut berhenti
+        self.kolam.stop()
         self.btn_main.configure(text="Lanjutkan")
         self._set_status("Dijeda", theme.WARN_LIGHT, theme.BROWN_DARK)
 
@@ -275,7 +268,6 @@ class HalamanSimulasi(Halaman):
     def _lihat_hasil(self) -> None:
         self.app.tampilkan("hasil", self.app.data.hasil_terakhir)
 
-    # ------------------------------------------------------------ tampilan
     def _set_status(self, teks: str, latar: str, warna_teks: str) -> None:
         self.chip_status.configure(text=teks, fg_color=latar, text_color=warna_teks)
 

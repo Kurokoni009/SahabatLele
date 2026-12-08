@@ -1,4 +1,3 @@
-"""Halaman A: Dashboard."""
 from __future__ import annotations
 
 import customtkinter as ctk
@@ -19,7 +18,6 @@ class HalamanDashboard(Halaman):
         b.grid_columnconfigure(0, weight=3)
         b.grid_columnconfigure(1, weight=2, minsize=330)
 
-        # --- kolam utama ---
         hero = kartu(b)
         hero.grid(row=0, column=0, sticky="nsew", padx=(10, 8), pady=(6, 8))
         self.keterangan_kolam = label(hero, "", 12, True)
@@ -30,7 +28,6 @@ class HalamanDashboard(Halaman):
         self.kolam = PondView(pembungkus)
         self.kolam.pack(fill="both", expand=True)
 
-        # --- kolom kanan ---
         kanan = ctk.CTkFrame(b, fg_color="transparent")
         kanan.grid(row=0, column=1, sticky="nsew", padx=(0, 10), pady=(6, 8))
         mulai = kartu(kanan)
@@ -49,7 +46,6 @@ class HalamanDashboard(Halaman):
         self.isi_terakhir = ctk.CTkFrame(self.kartu_terakhir, fg_color="transparent")
         self.isi_terakhir.pack(fill="both", expand=True, padx=16, pady=(0, 12))
 
-        # --- statistik ---
         baris = ctk.CTkFrame(b, fg_color="transparent")
         baris.grid(row=1, column=0, columnspan=2, sticky="ew", padx=10, pady=(0, 8))
         for i in range(5):
@@ -62,7 +58,6 @@ class HalamanDashboard(Halaman):
         for i, k in enumerate(semua):
             k.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 6, 0))
 
-        # --- kenali ukuran lele ---
         kenal = kartu(b)
         kenal.grid(row=2, column=0, columnspan=2, sticky="ew", padx=10, pady=(0, 14))
         label(kenal, "Kenali tiga ukuran bibit lele", 15, True).pack(fill="x", padx=16, pady=(14, 0))
@@ -87,7 +82,6 @@ class HalamanDashboard(Halaman):
             self.label_ukuran[k].pack(fill="x", padx=14)
             petunjuk(sel, theme.KETERANGAN_KATEGORI[k], 250).pack(fill="x", padx=14, pady=(2, 12))
 
-    # ------------------------------------------------------------------
     def on_show(self) -> None:
         self.perbarui()
         self.kolam.start()

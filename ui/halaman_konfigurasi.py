@@ -1,4 +1,3 @@
-"""Halaman B: Konfigurasi kolam dan bibit (dengan pratinjau langsung)."""
 from __future__ import annotations
 
 import tkinter as tk
@@ -61,7 +60,6 @@ class HalamanKonfigurasi(Halaman):
             var.trace_add("write", lambda *a: self._jadwalkan())
         self._pratinjau()
 
-    # ------------------------------------------------------------ bagian form
     def _baris(self, induk, teks: str, widget_fn, hint: str = "", lebar_hint: int = 520):
         f = ctk.CTkFrame(induk, fg_color="transparent")
         f.pack(fill="x", padx=16, pady=(4, 6))
@@ -98,7 +96,6 @@ class HalamanKonfigurasi(Halaman):
                     "Bibit yang paling besar. Biasanya jumlahnya paling sedikit.")
         self._baris(k, "Porsi Lele Kuntet", lambda f: self._slider_persen(f, "pk"),
                     "Bibit yang paling kecil. Paling rentan dimangsa.")
-        # ringkasan distribusi
         self.kotak_dist = ctk.CTkFrame(k, fg_color=theme.PANEL_ALT, corner_radius=6)
         self.kotak_dist.pack(fill="x", padx=16, pady=(2, 8))
         self.label_dist: dict[str, ctk.CTkLabel] = {}
@@ -110,7 +107,6 @@ class HalamanKonfigurasi(Halaman):
             self.label_dist[kat] = label(sel, "", 12, True, anchor="center", justify="center")
             self.label_dist[kat].pack()
         petunjuk(k, "Lele Normal otomatis mengisi sisanya.", 520).pack(anchor="w", padx=16)
-        # ukuran awal
         label(k, "Ukuran rata-rata awal (cm)", 12, True).pack(anchor="w", padx=16, pady=(10, 2))
         baris = ctk.CTkFrame(k, fg_color="transparent")
         baris.pack(anchor="w", padx=16)
@@ -181,7 +177,6 @@ class HalamanKonfigurasi(Halaman):
         self.lb_sens.pack(side="left", padx=(10, 0))
         return w
 
-    # ------------------------------------------------------------ pratinjau
     def _bangun_pratinjau(self) -> None:
         kanan = ctk.CTkFrame(self.badan, fg_color="transparent")
         kanan.grid(row=0, column=1, sticky="nsew", padx=(0, 10))
@@ -198,7 +193,6 @@ class HalamanKonfigurasi(Halaman):
         self.status = label(p, "", 12, True, wraplength=360)
         self.status.pack(fill="x", padx=16, pady=(8, 2))
         self.galat = kotak_galat(p)
-        # bar ukuran
         label(p, "Perbandingan ukuran awal", 12, True).pack(anchor="w", padx=16, pady=(8, 2))
         self.bar: dict[str, tuple[ctk.CTkProgressBar, ctk.CTkLabel]] = {}
         for kat in KATEGORI:
@@ -216,7 +210,6 @@ class HalamanKonfigurasi(Halaman):
         tombol(aksi, "Mulai Simulasi", self._mulai, "utama", 170, 40).pack(side="left")
         tombol(aksi, "Kembalikan Standar", self._standar, "sekunder", 170, 40).pack(side="left", padx=8)
 
-    # ------------------------------------------------------------ baca / tulis
     def _angka(self, kunci: str, field: str, nama: str, bulat: bool = False):
         teks = self.v[kunci].get().strip().replace(",", ".")
         try:
@@ -263,7 +256,6 @@ class HalamanKonfigurasi(Halaman):
         self._memuat(replace(KonfigurasiSimulasi(), nama_skenario=nama or "Skenario 1"))
         self.app.notifikasi.tampil("Pengaturan dikembalikan ke nilai standar.", "info")
 
-    # ------------------------------------------------------------ pembaruan
     def _jadwalkan(self) -> None:
         if self._membangun:
             return
@@ -304,7 +296,6 @@ class HalamanKonfigurasi(Halaman):
         except InputTidakValidError as e:
             self._tampil_galat(e)
             return
-        # info yang tidak butuh validasi penuh
         self.info_tampung.configure(text=f"Daya tampung: {cfg.kapasitas_maks} ekor")
         try:
             ctl.validasi(cfg)
@@ -346,7 +337,6 @@ class HalamanKonfigurasi(Halaman):
         else:
             self.kolam.mulai_sesi(n, u)
 
-    # ------------------------------------------------------------ aksi
     def _mulai(self) -> None:
         try:
             cfg = self._baca()

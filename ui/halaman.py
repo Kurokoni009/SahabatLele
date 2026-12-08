@@ -1,4 +1,3 @@
-"""Kelas dasar halaman: judul + isi (bisa digulir)."""
 from __future__ import annotations
 
 import customtkinter as ctk

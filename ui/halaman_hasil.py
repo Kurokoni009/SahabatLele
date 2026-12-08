@@ -1,4 +1,3 @@
-"""Halaman D: Hasil simulasi."""
 from __future__ import annotations
 
 from tkinter import filedialog
@@ -53,13 +52,11 @@ class HalamanHasil(Halaman):
         isi.grid_columnconfigure(0, weight=1)
         isi.grid_columnconfigure(1, weight=1)
 
-        # kepala skenario
         self.kepala = label(isi, "", 16, True)
         self.kepala.grid(row=0, column=0, columnspan=2, sticky="ew", padx=10, pady=(4, 0))
         self.sub_kepala = petunjuk(isi, "", 900)
         self.sub_kepala.grid(row=1, column=0, columnspan=2, sticky="ew", padx=10, pady=(0, 6))
 
-        # gauge + kartu stat
         atas = ctk.CTkFrame(isi, fg_color="transparent")
         atas.grid(row=2, column=0, columnspan=2, sticky="ew", padx=10, pady=(0, 8))
         atas.grid_columnconfigure(1, weight=1)
@@ -85,7 +82,6 @@ class HalamanHasil(Halaman):
         self.teks_ringkasan.pack(padx=16, pady=(0, 14), anchor="w", fill="x")
         kanan.grid_rowconfigure(1, weight=1)
 
-        # grafik
         gp = kartu(isi)
         gp.grid(row=3, column=0, sticky="nsew", padx=(10, 4), pady=(0, 8))
         label(gp, "Perkembangan populasi harian", 13, True).pack(padx=16, pady=(12, 0), anchor="w")
@@ -97,7 +93,6 @@ class HalamanHasil(Halaman):
         self.fig2, (self.ax2,), self.kv2 = charts.buat_kanvas(gb, 4.6, 3.3)
         self.kv2.get_tk_widget().pack(fill="both", expand=True, padx=8, pady=(0, 8))
 
-        # log
         lg = kartu(isi)
         lg.grid(row=4, column=0, columnspan=2, sticky="nsew", padx=10, pady=(0, 8))
         label(lg, "Log aktivitas harian", 13, True).pack(padx=16, pady=(12, 4), anchor="w")
@@ -107,7 +102,6 @@ class HalamanHasil(Halaman):
                                 ("Pakan", 90, "center"), ("Catatan strategi", 420, "w")], tinggi=9)
         self.tabel.pack(fill="x", padx=14, pady=(0, 14))
 
-        # aksi
         aksi = ctk.CTkFrame(isi, fg_color="transparent")
         aksi.grid(row=5, column=0, columnspan=2, sticky="w", padx=10, pady=(0, 16))
         tombol(aksi, "Ekspor CSV", self._ekspor, "utama", 150, 38).pack(side="left")

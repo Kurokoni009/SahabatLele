@@ -1,25 +1,20 @@
-"""Design system SahabatLele: warna, font, dan konstanta tampilan.
-
-Semua warna dikumpulkan di sini supaya tampilan konsisten di seluruh halaman.
-"""
 from __future__ import annotations
 
 import tkinter.font as tkfont
 
-# --- Palet utama --------------------------------------------------------
-CREAM = "#F6F1E4"        # latar aplikasi
-PANEL = "#FCFAF3"        # kartu / panel
-PANEL_ALT = "#EFE9D8"    # panel sekunder, sidebar
-LINE = "#DDD4BC"         # garis tipis
-SAGE = "#7C9A6E"         # hijau sage utama
+CREAM = "#F6F1E4"
+PANEL = "#FCFAF3"
+PANEL_ALT = "#EFE9D8"
+LINE = "#DDD4BC"
+SAGE = "#7C9A6E"
 SAGE_DARK = "#5B7A52"
 SAGE_DEEP = "#3F5A3A"
 SAGE_LIGHT = "#DCE6D1"
-WATER = "#5FA8A4"        # air kolam
+WATER = "#5FA8A4"
 WATER_DARK = "#3F8683"
 WATER_LIGHT = "#8CC7C0"
 WATER_DEEP = "#2F6B6B"
-BROWN = "#A8845A"        # cokelat muda pendukung
+BROWN = "#A8845A"
 BROWN_DARK = "#7A5C3A"
 BROWN_LIGHT = "#D9C3A0"
 SAND = "#E6D5AE"
@@ -27,13 +22,11 @@ TEXT = "#2F3A2C"
 MUTED = "#6F7A68"
 WHITE = "#FFFFFF"
 
-# --- Aksen (dipakai seperlunya) -----------------------------------------
 AMBER = "#D9822B"
 DANGER = "#C4553F"
 DANGER_LIGHT = "#F3D9D2"
 WARN_LIGHT = "#F6E3C4"
 
-# --- Warna kategori lele (dipakai di sprite, chip, dan grafik) -----------
 KATEGORI = ["LeleBongsor", "LeleNormal", "LeleKuntet"]
 NAMA_KATEGORI = {
     "LeleBongsor": "Lele Bongsor",
@@ -41,9 +34,9 @@ NAMA_KATEGORI = {
     "LeleKuntet": "Lele Kuntet",
 }
 WARNA_KATEGORI = {
-    "LeleBongsor": "#4A4036",   # cokelat arang, paling besar
-    "LeleNormal": "#8B7B5E",    # khaki
-    "LeleKuntet": "#D6B86A",    # emas pucat, paling kecil
+    "LeleBongsor": "#4A4036",
+    "LeleNormal": "#8B7B5E",
+    "LeleKuntet": "#D6B86A",
 }
 KETERANGAN_KATEGORI = {
     "LeleBongsor": "Paling besar dan panjang. Tumbuh paling cepat, berpotensi memangsa yang kecil.",
@@ -70,7 +63,6 @@ def _pilih(daftar: list[str], kunci: str) -> str:
 
 
 def font(ukuran: int = 12, tebal: bool = False) -> tuple:
-    """Font teks biasa. Harus dipanggil setelah jendela Tk dibuat."""
     return (_pilih(_FONT_PREF, "sans"), ukuran, "bold" if tebal else "normal")
 
 

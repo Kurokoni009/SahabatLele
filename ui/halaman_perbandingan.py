@@ -1,4 +1,3 @@
-"""Halaman E: Perbandingan strategi pada kondisi awal yang sama."""
 from __future__ import annotations
 
 import tkinter as tk

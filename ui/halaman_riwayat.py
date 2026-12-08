@@ -1,4 +1,3 @@
-"""Halaman F: Riwayat simulasi (dibaca dari storage/repository)."""
 from __future__ import annotations
 
 import shutil

@@ -1,10 +1,3 @@
-"""Jendela utama SahabatLele: navigasi, state bersama, dan perakitan halaman.
-
-Struktur:
-  AplikasiGUI  -> jendela + sidebar + pengatur halaman
-  AppState     -> data bersama antarhalaman (konfigurasi, sesi, hasil, penyimpanan)
-Logika simulasi TIDAK ada di sini: lihat ui/controller.py dan engine/simulator.py.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -36,7 +29,6 @@ class AppState:
     _terbaru_dimuat: bool = False
 
     def simulasi_tersimpan_terbaru(self) -> HasilSimulasi | None:
-        """Simulasi paling baru dari penyimpanan (dipakai dashboard saat aplikasi baru dibuka)."""
         if not self._terbaru_dimuat:
             daftar = self.penyimpanan.daftar()
             self._terbaru = daftar[0] if daftar else None
@@ -70,7 +62,6 @@ class AplikasiGUI(ctk.CTk):
         self.tampilkan("dashboard")
         self.protocol("WM_DELETE_WINDOW", self._tutup)
 
-    # ------------------------------------------------------------ sidebar
     def _bangun_sidebar(self) -> None:
         sb = ctk.CTkFrame(self, fg_color=theme.PANEL_ALT, corner_radius=0, width=230)
         sb.grid(row=0, column=0, sticky="ns")
@@ -97,7 +88,6 @@ class AplikasiGUI(ctk.CTk):
         label(sb, "Angka dan gerak ikan berasal dari mesin simulasi, bukan animasi acak.", 10,
               warna=theme.MUTED, wraplength=190).pack(side="bottom", padx=18, pady=16, anchor="w")
 
-    # ------------------------------------------------------------ navigasi
     def tampilkan(self, kunci: str, data: HasilSimulasi | None = None) -> None:
         if self.halaman_aktif and self.halaman_aktif != kunci:
             self.halaman[self.halaman_aktif].on_hide()
@@ -113,7 +103,6 @@ class AplikasiGUI(ctk.CTk):
         self.halaman[kunci].on_show()
 
     def mulai_simulasi(self) -> None:
-        """Buka halaman simulasi dan langsung jalankan dengan konfigurasi saat ini."""
         self.tampilkan("simulasi")
         self.halaman["simulasi"].mulai_otomatis()
 

@@ -1,14 +1,3 @@
-"""Lapisan penghubung antara GUI dan backend (models, engine, storage).
-
-GUI tidak pernah menghitung simulasi sendiri. Semua angka berasal dari
-`SimulatorEngine`; modul ini hanya:
-  1. menerjemahkan isian form  -> objek domain (Kolam, Lele, Strategi),
-  2. memvalidasi masukan       -> InputTidakValidError,
-  3. menjalankan engine hari demi hari,
-  4. membaca log engine menjadi peristiwa yang mudah divisualisasikan.
-
-Backend TIDAK diubah sama sekali.
-"""
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
@@ -28,10 +17,9 @@ from models.strategi import (
 )
 from storage.repository import SimulasiRepository
 
-# Asumsi aplikasi (backend hanya mengenal kapasitas_maks dan pakan cukup/tidak)
-DAYA_TAMPUNG_PER_M2 = 100       # ekor bibit per m2 -> kapasitas_maks kolam
-AMBANG_PAKAN_CUKUP = 3.0        # porsi pakan (% bobot ikan/hari) minimal dianggap cukup
-UKURAN_MIN, UKURAN_MAKS = 1.0, 20.0   # cm, rentang ukuran bibit awal
+DAYA_TAMPUNG_PER_M2 = 100
+AMBANG_PAKAN_CUKUP = 3.0
+UKURAN_MIN, UKURAN_MAKS = 1.0, 20.0
 DURASI_MAKS = 120
 KATEGORI = ["LeleBongsor", "LeleNormal", "LeleKuntet"]
 
@@ -53,7 +41,7 @@ class KonfigurasiSimulasi:
     luas_m2: float = 10.0
     jumlah_bibit: int = 600
     persen_bongsor: int = 20
-    persen_kuntet: int = 25            # Normal = sisanya
+    persen_kuntet: int = 25
     ukuran_bongsor: float = 8.0
     ukuran_normal: float = 6.0
     ukuran_kuntet: float = 4.0
@@ -65,7 +53,6 @@ class KonfigurasiSimulasi:
     hari_transisi: int = 10
     sensitivitas: float = 0.05
 
-    # --- turunan -------------------------------------------------------
     @property
     def kapasitas_maks(self) -> int:
         return int(self.luas_m2 * DAYA_TAMPUNG_PER_M2)
@@ -106,17 +93,12 @@ def label_sortir(cfg: KonfigurasiSimulasi) -> str:
 
 
 def porsi_untuk(cukup: bool, dasar: float) -> float:
-    """Porsi pakan untuk skenario perbandingan: cukup/terbatas."""
     if cukup:
         return max(dasar, AMBANG_PAKAN_CUKUP)
     return min(dasar, AMBANG_PAKAN_CUKUP * 0.6)
 
 
-# ----------------------------------------------------------------------
-# Validasi dan pembangunan objek domain
-# ----------------------------------------------------------------------
 def validasi(cfg: KonfigurasiSimulasi) -> None:
-    """Melempar InputTidakValidError (dengan nama field) bila ada isian yang tidak wajar."""
     if not cfg.nama_skenario.strip():
         raise InputTidakValidError("Nama skenario tidak boleh kosong.", field="nama_skenario")
     if cfg.jenis_kolam not in JENIS_KOLAM:
@@ -192,9 +174,6 @@ def bangun_engine(cfg: KonfigurasiSimulasi) -> SimulatorEngine:
                            sensitivitas_kanibal=cfg.sensitivitas)
 
 
-# ----------------------------------------------------------------------
-# Hasil simulasi
-# ----------------------------------------------------------------------
 @dataclass
 class HasilSimulasi:
     nama: str
@@ -233,7 +212,6 @@ class HasilSimulasi:
         return {k: int(det.get(k, {}).get("jumlah", 0)) for k in KATEGORI}
 
     def deret_populasi(self) -> tuple[list[int], dict[str, list[int]]]:
-        """Hari (termasuk hari 0 bila jumlah awal diketahui) dan jumlah per kategori."""
         hari: list[int] = []
         data: dict[str, list[int]] = {k: [] for k in KATEGORI}
         awal = self.jumlah_awal_kategori()
@@ -260,12 +238,8 @@ class HasilSimulasi:
         )
 
 
-# ----------------------------------------------------------------------
-# Satu sesi simulasi (dijalankan hari demi hari oleh GUI)
-# ----------------------------------------------------------------------
 @dataclass
 class PeristiwaHari:
-    """Hasil satu hari, sudah diterjemahkan agar mudah divisualisasikan."""
     hari: int
     log: dict[str, Any]
     jumlah: dict[str, int]
@@ -278,7 +252,6 @@ class PeristiwaHari:
 
 
 def tingkat_risiko(skor: float) -> tuple[str, float]:
-    """(label, nilai 0..1 untuk meter). Ambang 0.08 = batas engine memaksa 1 korban."""
     if skor < 0.03:
         return "Rendah", min(1.0, skor / 0.15)
     if skor < 0.08:
@@ -289,13 +262,12 @@ def tingkat_risiko(skor: float) -> tuple[str, float]:
 class SesiSimulasi:
     def __init__(self, cfg: KonfigurasiSimulasi) -> None:
         self.cfg = replace(cfg)
-        self.engine = bangun_engine(self.cfg)       # melempar InputTidakValidError bila tidak valid
+        self.engine = bangun_engine(self.cfg)
         self.hari = 0
         self.durasi = self.cfg.durasi_hari
         self.jumlah_awal = {i.kategori: i.jumlah for i in self.engine.populasi}
         self.ukuran_awal = {i.kategori: i.ukuran_rata2 for i in self.engine.populasi}
 
-    # --- keadaan saat ini (dibaca dari engine) -------------------------
     def jumlah_sekarang(self) -> dict[str, int]:
         return {i.kategori: i.jumlah for i in self.engine.populasi}
 
@@ -307,7 +279,6 @@ class SesiSimulasi:
         return self.hari >= self.durasi or sum(self.jumlah_sekarang().values()) <= 1
 
     def risiko_sekarang(self) -> float:
-        """Skor risiko kanibalisme hari berikutnya. Rumus mengikuti engine, tanpa mengubah state."""
         e = self.engine
         aktif = [i for i in e.populasi if i.jumlah > 0]
         if len(aktif) < 2:
@@ -325,7 +296,6 @@ class SesiSimulasi:
                 * max(0.1, e.kolam.hitung_faktor_lingkungan())
                 * e.sensitivitas_kanibal)
 
-    # --- langkah ------------------------------------------------------
     def langkah(self) -> PeristiwaHari:
         if self.selesai:
             raise InputTidakValidError("Simulasi sudah selesai.", field="hari_ke")
@@ -339,7 +309,6 @@ class SesiSimulasi:
 
         korban_kat = None
         if int(log["korban_kanibal"]) > 0:
-            # kategori yang jumlahnya berkurang = korban (engine: kategori terkecil)
             korban_kat = max(sebelum, key=lambda k: sebelum[k] - sesudah.get(k, 0))
         pemangsa = max(aktif, key=lambda k: ukuran_sebelum[k]) if aktif else None
         sortir = str(log["catatan_strategi"]).startswith("Sortir dijalankan")
@@ -355,7 +324,6 @@ class SesiSimulasi:
         while not self.selesai:
             self.langkah()
 
-    # --- hasil --------------------------------------------------------
     def hasil(self) -> HasilSimulasi:
         ring = self.engine.buat_ringkasan()
         ring.update({
@@ -372,9 +340,6 @@ class SesiSimulasi:
             dibuat_pada=datetime.now().isoformat(timespec="seconds"))
 
 
-# ----------------------------------------------------------------------
-# Penyimpanan (membungkus SimulasiRepository)
-# ----------------------------------------------------------------------
 class PenyimpananHasil:
     def __init__(self, folder: str = "data_simulasi") -> None:
         self.repo = SimulasiRepository(folder)
@@ -391,7 +356,7 @@ class PenyimpananHasil:
             try:
                 hasil.append(HasilSimulasi.dari_payload(self.repo.muat_json(p), p))
             except (OSError, ValueError, KeyError):
-                continue   # berkas rusak dilewati, tidak membuat aplikasi berhenti
+                continue
         hasil.sort(key=lambda h: h.dibuat_pada, reverse=True)
         return hasil
 

@@ -1,4 +1,3 @@
-"""Grafik Matplotlib yang ditanam di GUI, dengan gaya yang selaras dengan tema."""
 from __future__ import annotations
 
 import matplotlib
@@ -36,7 +35,7 @@ def buat_kanvas(master, lebar: float = 6.4, tinggi: float = 3.2, kolom: int = 1)
         try:
             fig.tight_layout(pad=1.2)
             kanvas.draw_idle()
-        except Exception:      # ukuran sangat kecil saat jendela diubah
+        except Exception:
             pass
     widget.bind("<Configure>", _atur_ulang, add="+")
     return fig, axes, kanvas
@@ -58,7 +57,7 @@ def gambar_populasi_harian(fig, ax, kanvas, hari, data, kompak: bool = False) ->
         if hari:
             geser = -3
             while any(abs(data[k][-1] - y) < puncak * 0.07 for y in terpakai):
-                geser += 11            # hindari label akhir yang bertumpuk
+                geser += 11
                 terpakai.append(data[k][-1] + geser * puncak / 150)
                 break
             terpakai.append(data[k][-1] + (geser + 3) * puncak / 150)
