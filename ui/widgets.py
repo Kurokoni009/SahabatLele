@@ -6,7 +6,6 @@ from tkinter import ttk
 from typing import Callable
 
 import customtkinter as ctk
-from PIL import Image
 
 from ui import sprites, theme
 
@@ -40,8 +39,6 @@ def tombol(master, teks: str, perintah: Callable | None = None, gaya: str = "uta
                          text_color=theme.SAGE_DEEP, border_width=2, border_color=theme.SAGE),
         "cokelat": dict(fg_color=theme.BROWN_LIGHT, hover_color=theme.SAND,
                         text_color=theme.BROWN_DARK, border_width=2, border_color=theme.BROWN),
-        "bahaya": dict(fg_color=theme.PANEL, hover_color=theme.DANGER_LIGHT,
-                       text_color=theme.DANGER, border_width=2, border_color=theme.DANGER),
     }[gaya]
     return ctk.CTkButton(master, text=teks, command=perintah, width=lebar, height=tinggi,
                          corner_radius=6, font=theme.font(12, True), **gaya_map)

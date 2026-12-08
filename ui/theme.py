@@ -31,7 +31,6 @@ WHITE = "#FFFFFF"
 AMBER = "#D9822B"
 DANGER = "#C4553F"
 DANGER_LIGHT = "#F3D9D2"
-OK = "#5B7A52"
 WARN_LIGHT = "#F6E3C4"
 
 # --- Warna kategori lele (dipakai di sprite, chip, dan grafik) -----------

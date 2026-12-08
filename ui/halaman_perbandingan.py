@@ -11,7 +11,7 @@ from ui import charts, theme
 from ui import controller as ctl
 from ui.controller import HasilSimulasi, KonfigurasiSimulasi, SesiSimulasi
 from ui.halaman import Halaman
-from ui.widgets import (Tabel, chip, dropdown, entry, kartu, label, petunjuk, segmen, tombol)
+from ui.widgets import Tabel, dropdown, entry, kartu, label, segmen, tombol
 
 DEFAULT = [
     ("A", "Tanpa Intervensi", "Cukup"),

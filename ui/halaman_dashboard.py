@@ -4,10 +4,10 @@ from __future__ import annotations
 import customtkinter as ctk
 
 from ui import theme
-from ui.controller import HasilSimulasi, KATEGORI, label_pakan, label_sortir
+from ui.controller import HasilSimulasi, KATEGORI
 from ui.halaman import Halaman
 from ui.pond_view import PondView
-from ui.widgets import KartuStat, chip, kartu, label, label_ikan, petunjuk, tombol
+from ui.widgets import KartuStat, kartu, label, label_ikan, petunjuk, tombol
 
 
 class HalamanDashboard(Halaman):

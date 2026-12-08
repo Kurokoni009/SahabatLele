@@ -11,7 +11,7 @@ Backend TIDAK diubah sama sekali.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -275,7 +275,6 @@ class PeristiwaHari:
     kategori_pemangsa: str | None = None
     sortir: bool = False
     pakan_cukup: bool = True
-    risiko: float = 0.0
 
 
 def tingkat_risiko(skor: float) -> tuple[str, float]:
@@ -295,7 +294,6 @@ class SesiSimulasi:
         self.durasi = self.cfg.durasi_hari
         self.jumlah_awal = {i.kategori: i.jumlah for i in self.engine.populasi}
         self.ukuran_awal = {i.kategori: i.ukuran_rata2 for i in self.engine.populasi}
-        self.peristiwa: list[PeristiwaHari] = []
 
     # --- keadaan saat ini (dibaca dari engine) -------------------------
     def jumlah_sekarang(self) -> dict[str, int]:
@@ -334,7 +332,6 @@ class SesiSimulasi:
         sebelum = self.jumlah_sekarang()
         ukuran_sebelum = self.ukuran_sekarang()
         aktif = [k for k, v in ukuran_sebelum.items() if sebelum.get(k, 0) > 0]
-        risiko = self.risiko_sekarang()
 
         self.hari += 1
         log = self.engine.jalankan_hari(self.hari)
@@ -351,8 +348,7 @@ class SesiSimulasi:
             hari=self.hari, log=log, jumlah=sesudah, ukuran=self.ukuran_sekarang(),
             korban=int(log["korban_kanibal"]), kategori_korban=korban_kat,
             kategori_pemangsa=pemangsa if korban_kat else None, sortir=sortir,
-            pakan_cukup=bool(log["pakan_cukup"]), risiko=risiko)
-        self.peristiwa.append(ev)
+            pakan_cukup=bool(log["pakan_cukup"]))
         return ev
 
     def jalankan_semua(self) -> None:
@@ -367,8 +363,6 @@ class SesiSimulasi:
             "strategi_ringkas": self.cfg.ringkas_strategi(),
             "jumlah_awal_kategori": self.jumlah_awal,
             "ukuran_awal_kategori": self.ukuran_awal,
-            "luas_m2": self.cfg.luas_m2,
-            "durasi_diminta": self.cfg.durasi_hari,
             "konfigurasi": asdict(self.cfg),
         })
         return HasilSimulasi(

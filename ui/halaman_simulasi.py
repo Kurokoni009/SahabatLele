@@ -6,7 +6,6 @@ import tkinter as tk
 import customtkinter as ctk
 
 from models.exceptions import ValueError as GalatDomain
-from ui import controller as ctl
 from ui import theme
 from ui.controller import KATEGORI, PeristiwaHari, SesiSimulasi, tingkat_risiko
 from ui.halaman import Halaman
@@ -262,10 +261,10 @@ class HalamanSimulasi(Halaman):
         self.app.data.hasil_terakhir = hasil
         try:
             self.app.data.penyimpanan.simpan(hasil)
-            pesan = f"Simulasi selesai. Survival rate {hasil.survival:.1f}% dan hasilnya tersimpan di Riwayat."
+            pesan = f"Simulasi selesai. Survival rate {hasil.survival:.1f}% dan hasilnya sudah tersimpan."
             jenis = "sukses"
         except OSError as e:
-            pesan = f"Simulasi selesai, tetapi gagal menyimpan riwayat: {e}"
+            pesan = f"Simulasi selesai, tetapi gagal menyimpan hasil: {e}"
             jenis = "peringatan"
         self.app.notifikasi.tampil(pesan, jenis, 6)
         self.btn_main.configure(text="Ulangi")
@@ -306,14 +305,13 @@ class HalamanSimulasi(Halaman):
                                   text_color=theme.SAGE_DEEP if pakan else theme.BROWN_DARK)
         self.label_kepadatan.configure(
             text=f"Kepadatan kolam {s.engine.kolam.kepadatan_saat_ini * 100:.0f}% dari daya tampung")
-        skor = s.risiko_sekarang() if not s.selesai else 0.0
-        tingkat, nilai = tingkat_risiko(skor)
+        skor = 0.0 if s.selesai else s.risiko_sekarang()
         if s.selesai:
-            tingkat, nilai = "Rendah", 0.0
             self.label_risiko.configure(text="Simulasi selesai", text_color=theme.MUTED)
             self.ket_risiko.configure(text="")
             self.meter.set(0.0, "")
             return
+        tingkat, nilai = tingkat_risiko(skor)
         self.meter.set(nilai, tingkat)
         self.label_risiko.configure(
             text=tingkat, text_color={"Rendah": theme.SAGE_DARK, "Sedang": theme.AMBER,

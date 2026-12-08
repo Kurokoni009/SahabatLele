@@ -77,7 +77,7 @@ class HalamanKonfigurasi(Halaman):
         k.pack(fill="x", pady=(6, 8))
         judul_kartu(k, "1", "Kolam").pack(anchor="w", padx=16, pady=(14, 4))
         self._baris(k, "Nama skenario", lambda f: entry(f, self.v["nama"], 260),
-                    "Nama bebas supaya mudah dikenali di riwayat dan perbandingan.")
+                    "Nama bebas supaya mudah dikenali.")
         self._baris(k, "Jenis kolam", lambda f: segmen(f, ["Terpal", "Beton", "Tanah"], self.v["jenis"],
                                                         lambda _: self._info_kolam(), 300))
         self.info_kolam = petunjuk(k, "", 520)
@@ -356,7 +356,7 @@ class HalamanKonfigurasi(Halaman):
             self.app.notifikasi.tampil(e.pesan, "galat", 6)
             return
         self.app.data.cfg = cfg
-        self.app.mulai_simulasi(otomatis=True)
+        self.app.mulai_simulasi()
 
     def on_show(self) -> None:
         self._membangun = True

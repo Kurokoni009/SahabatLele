@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 import random
 import tkinter as tk
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from PIL import ImageTk
 
@@ -101,8 +101,7 @@ class PondView(tk.Canvas):
         rel = max(0.75, min(1.35, (u0 / cls._UKURAN_ACUAN[kat]) ** 0.4))
         return rel * (1.0 + 0.5 * (1.0 - math.exp(-max(0.0, u - u0) / u0)))
 
-    def sinkron(self, jumlah: dict[str, int], ukuran: dict[str, float],
-                tandai_korban: dict[str, int] | None = None) -> None:
+    def sinkron(self, jumlah: dict[str, int], ukuran: dict[str, float]) -> None:
         """Menyamakan kolam dengan data: tambah/kurangi ikon, perbarui ukuran."""
         for kat in sprites.BENTUK:
             target = self._jumlah_ikon(jumlah.get(kat, 0))
@@ -158,9 +157,6 @@ class PondView(tk.Canvas):
 
     def set_kecepatan(self, kali: float) -> None:
         self._kecepatan = kali
-
-    def ada_efek(self) -> bool:
-        return bool(self._efek) or self._sortir is not None
 
     def start(self) -> None:
         if self._after is None:

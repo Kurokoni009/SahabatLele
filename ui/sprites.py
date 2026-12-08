@@ -24,13 +24,12 @@ class BentukIkan:
     tinggi: int       # tinggi badan (sel)
     ekor: int         # panjang sirip ekor (sel)
     sungut: int       # panjang sungut (sel)
-    skala_dasar: float  # pengali ukuran dasar di kolam
 
 
 BENTUK = {
-    "LeleBongsor": BentukIkan(panjang=30, tinggi=11, ekor=6, sungut=5, skala_dasar=1.0),
-    "LeleNormal": BentukIkan(panjang=21, tinggi=9, ekor=5, sungut=3, skala_dasar=0.78),
-    "LeleKuntet": BentukIkan(panjang=12, tinggi=8, ekor=3, sungut=2, skala_dasar=0.62),
+    "LeleBongsor": BentukIkan(panjang=30, tinggi=11, ekor=6, sungut=5),
+    "LeleNormal": BentukIkan(panjang=21, tinggi=9, ekor=5, sungut=3),
+    "LeleKuntet": BentukIkan(panjang=12, tinggi=8, ekor=3, sungut=2),
 }
 
 _TRANSPARAN = (0, 0, 0, 0)

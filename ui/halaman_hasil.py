@@ -43,7 +43,7 @@ class HalamanHasil(Halaman):
 
         self.kosong = kartu(b)
         label(self.kosong, "Belum ada hasil untuk ditampilkan", 15, True).pack(padx=20, pady=(24, 4), anchor="w")
-        petunjuk(self.kosong, "Jalankan simulasi sampai selesai, atau buka salah satu dari halaman Riwayat.", 600
+        petunjuk(self.kosong, "Jalankan simulasi sampai selesai, lalu hasilnya muncul di sini.", 600
                  ).pack(padx=20, anchor="w")
         tombol(self.kosong, "Mulai Simulasi", lambda: app.mulai_simulasi(), "utama", 180, 38
                ).pack(padx=20, pady=(12, 24), anchor="w")
@@ -111,10 +111,8 @@ class HalamanHasil(Halaman):
         aksi = ctk.CTkFrame(isi, fg_color="transparent")
         aksi.grid(row=5, column=0, columnspan=2, sticky="w", padx=10, pady=(0, 16))
         tombol(aksi, "Ekspor CSV", self._ekspor, "utama", 150, 38).pack(side="left")
-        tombol(aksi, "Bandingkan Strategi", lambda: app.tampilkan("perbandingan"), "sekunder", 180, 38
-               ).pack(side="left", padx=8)
         tombol(aksi, "Simulasi Lagi", lambda: app.tampilkan("konfigurasi"), "sekunder", 150, 38
-               ).pack(side="left")
+               ).pack(side="left", padx=8)
 
     def on_show(self) -> None:
         if self.hasil is None and self.app.data.hasil_terakhir is not None:

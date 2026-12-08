@@ -8,17 +8,14 @@ Logika simulasi TIDAK ada di sini: lihat ui/controller.py dan engine/simulator.p
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import customtkinter as ctk
 
-from ui import sprites, theme
+from ui import theme
 from ui.controller import HasilSimulasi, KonfigurasiSimulasi, PenyimpananHasil
 from ui.halaman_dashboard import HalamanDashboard
 from ui.halaman_hasil import HalamanHasil
 from ui.halaman_konfigurasi import HalamanKonfigurasi
-from ui.halaman_perbandingan import HalamanPerbandingan
-from ui.halaman_riwayat import HalamanRiwayat
 from ui.halaman_simulasi import HalamanSimulasi
 from ui.widgets import Notifikasi, label, label_ikan
 
@@ -27,8 +24,6 @@ MENU = [
     ("konfigurasi", "Kolam dan Bibit", HalamanKonfigurasi),
     ("simulasi", "Simulasi Kolam", HalamanSimulasi),
     ("hasil", "Hasil Simulasi", HalamanHasil),
-    ("perbandingan", "Bandingkan Strategi", HalamanPerbandingan),
-    ("riwayat", "Riwayat", HalamanRiwayat),
 ]
 
 
@@ -117,7 +112,7 @@ class AplikasiGUI(ctk.CTk):
                         hover_color=theme.SAGE_DEEP if aktif else theme.SAGE_LIGHT)
         self.halaman[kunci].on_show()
 
-    def mulai_simulasi(self, otomatis: bool = True) -> None:
+    def mulai_simulasi(self) -> None:
         """Buka halaman simulasi dan langsung jalankan dengan konfigurasi saat ini."""
         self.tampilkan("simulasi")
         self.halaman["simulasi"].mulai_otomatis()

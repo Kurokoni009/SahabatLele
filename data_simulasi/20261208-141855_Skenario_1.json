@@ -1,0 +1,738 @@
+{
+  "dibuat_pada": "2026-12-08T14:18:55",
+  "ringkasan": {
+    "jenis_kolam": "Kolam Beton",
+    "kapasitas_maks": 1000,
+    "strategi": "Tanpa Intervensi / Alami",
+    "sensitivitas_kanibal": 0.05,
+    "populasi_awal": 500,
+    "populasi_akhir": 422,
+    "total_korban_kanibal": 78,
+    "hari_terjalankan": 30,
+    "survival_rate_persen": 84.4,
+    "nama_skenario": "Skenario 1",
+    "strategi_ringkas": "Tanpa Intervensi (pakan cukup)",
+    "jumlah_awal_kategori": {
+      "LeleBongsor": 100,
+      "LeleNormal": 275,
+      "LeleKuntet": 125
+    },
+    "ukuran_awal_kategori": {
+      "LeleBongsor": 8.0,
+      "LeleNormal": 6.0,
+      "LeleKuntet": 4.0
+    },
+    "luas_m2": 10.0,
+    "durasi_diminta": 30,
+    "konfigurasi": {
+      "nama_skenario": "Skenario 1",
+      "jenis_kolam": "Beton",
+      "luas_m2": 10.0,
+      "jumlah_bibit": 500,
+      "persen_bongsor": 20,
+      "persen_kuntet": 25,
+      "ukuran_bongsor": 8.0,
+      "ukuran_normal": 6.0,
+      "ukuran_kuntet": 4.0,
+      "porsi_pakan_persen": 4.0,
+      "durasi_hari": 30,
+      "strategi": "Tanpa Intervensi",
+      "interval_sortir": 7,
+      "ambang_selisih": 3.0,
+      "hari_transisi": 10,
+      "sensitivitas": 0.05
+    }
+  },
+  "riwayat_harian": [
+    {
+      "hari": 1,
+      "total_populasi": 497,
+      "kepadatan": 0.497,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 99.4,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 9.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 6.75
+        },
+        "LeleKuntet": {
+          "jumlah": 122,
+          "ukuran_rata2": 4.35
+        }
+      }
+    },
+    {
+      "hari": 2,
+      "total_populasi": 494,
+      "kepadatan": 0.494,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 98.8,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 10.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 7.5
+        },
+        "LeleKuntet": {
+          "jumlah": 119,
+          "ukuran_rata2": 4.7
+        }
+      }
+    },
+    {
+      "hari": 3,
+      "total_populasi": 491,
+      "kepadatan": 0.491,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 98.2,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 11.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 8.25
+        },
+        "LeleKuntet": {
+          "jumlah": 116,
+          "ukuran_rata2": 5.05
+        }
+      }
+    },
+    {
+      "hari": 4,
+      "total_populasi": 488,
+      "kepadatan": 0.488,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 97.6,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 12.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 9.0
+        },
+        "LeleKuntet": {
+          "jumlah": 113,
+          "ukuran_rata2": 5.4
+        }
+      }
+    },
+    {
+      "hari": 5,
+      "total_populasi": 485,
+      "kepadatan": 0.485,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 97.0,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 13.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 9.75
+        },
+        "LeleKuntet": {
+          "jumlah": 110,
+          "ukuran_rata2": 5.75
+        }
+      }
+    },
+    {
+      "hari": 6,
+      "total_populasi": 482,
+      "kepadatan": 0.482,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 96.4,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 14.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 10.5
+        },
+        "LeleKuntet": {
+          "jumlah": 107,
+          "ukuran_rata2": 6.1
+        }
+      }
+    },
+    {
+      "hari": 7,
+      "total_populasi": 479,
+      "kepadatan": 0.479,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 95.8,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 15.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 11.25
+        },
+        "LeleKuntet": {
+          "jumlah": 104,
+          "ukuran_rata2": 6.45
+        }
+      }
+    },
+    {
+      "hari": 8,
+      "total_populasi": 476,
+      "kepadatan": 0.476,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 95.2,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 16.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 12.0
+        },
+        "LeleKuntet": {
+          "jumlah": 101,
+          "ukuran_rata2": 6.8
+        }
+      }
+    },
+    {
+      "hari": 9,
+      "total_populasi": 473,
+      "kepadatan": 0.473,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 94.6,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 17.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 12.75
+        },
+        "LeleKuntet": {
+          "jumlah": 98,
+          "ukuran_rata2": 7.15
+        }
+      }
+    },
+    {
+      "hari": 10,
+      "total_populasi": 470,
+      "kepadatan": 0.47,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 94.0,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 18.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 13.5
+        },
+        "LeleKuntet": {
+          "jumlah": 95,
+          "ukuran_rata2": 7.5
+        }
+      }
+    },
+    {
+      "hari": 11,
+      "total_populasi": 467,
+      "kepadatan": 0.467,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 93.4,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 19.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 14.25
+        },
+        "LeleKuntet": {
+          "jumlah": 92,
+          "ukuran_rata2": 7.85
+        }
+      }
+    },
+    {
+      "hari": 12,
+      "total_populasi": 464,
+      "kepadatan": 0.464,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 92.8,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 20.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 15.0
+        },
+        "LeleKuntet": {
+          "jumlah": 89,
+          "ukuran_rata2": 8.2
+        }
+      }
+    },
+    {
+      "hari": 13,
+      "total_populasi": 461,
+      "kepadatan": 0.461,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 92.2,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 21.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 15.75
+        },
+        "LeleKuntet": {
+          "jumlah": 86,
+          "ukuran_rata2": 8.55
+        }
+      }
+    },
+    {
+      "hari": 14,
+      "total_populasi": 458,
+      "kepadatan": 0.458,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 91.6,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 22.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 16.5
+        },
+        "LeleKuntet": {
+          "jumlah": 83,
+          "ukuran_rata2": 8.9
+        }
+      }
+    },
+    {
+      "hari": 15,
+      "total_populasi": 455,
+      "kepadatan": 0.455,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 91.0,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 23.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 17.25
+        },
+        "LeleKuntet": {
+          "jumlah": 80,
+          "ukuran_rata2": 9.25
+        }
+      }
+    },
+    {
+      "hari": 16,
+      "total_populasi": 452,
+      "kepadatan": 0.452,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 90.4,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 24.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 18.0
+        },
+        "LeleKuntet": {
+          "jumlah": 77,
+          "ukuran_rata2": 9.6
+        }
+      }
+    },
+    {
+      "hari": 17,
+      "total_populasi": 449,
+      "kepadatan": 0.449,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 89.8,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 25.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 18.75
+        },
+        "LeleKuntet": {
+          "jumlah": 74,
+          "ukuran_rata2": 9.95
+        }
+      }
+    },
+    {
+      "hari": 18,
+      "total_populasi": 446,
+      "kepadatan": 0.446,
+      "pakan_cukup": true,
+      "korban_kanibal": 3,
+      "survival_rate": 89.2,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 26.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 19.5
+        },
+        "LeleKuntet": {
+          "jumlah": 71,
+          "ukuran_rata2": 10.3
+        }
+      }
+    },
+    {
+      "hari": 19,
+      "total_populasi": 444,
+      "kepadatan": 0.444,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 88.8,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 27.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 20.25
+        },
+        "LeleKuntet": {
+          "jumlah": 69,
+          "ukuran_rata2": 10.65
+        }
+      }
+    },
+    {
+      "hari": 20,
+      "total_populasi": 442,
+      "kepadatan": 0.442,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 88.4,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 28.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 21.0
+        },
+        "LeleKuntet": {
+          "jumlah": 67,
+          "ukuran_rata2": 11.0
+        }
+      }
+    },
+    {
+      "hari": 21,
+      "total_populasi": 440,
+      "kepadatan": 0.44,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 88.0,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 29.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 21.75
+        },
+        "LeleKuntet": {
+          "jumlah": 65,
+          "ukuran_rata2": 11.35
+        }
+      }
+    },
+    {
+      "hari": 22,
+      "total_populasi": 438,
+      "kepadatan": 0.438,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 87.6,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 30.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 22.5
+        },
+        "LeleKuntet": {
+          "jumlah": 63,
+          "ukuran_rata2": 11.7
+        }
+      }
+    },
+    {
+      "hari": 23,
+      "total_populasi": 436,
+      "kepadatan": 0.436,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 87.2,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 31.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 23.25
+        },
+        "LeleKuntet": {
+          "jumlah": 61,
+          "ukuran_rata2": 12.05
+        }
+      }
+    },
+    {
+      "hari": 24,
+      "total_populasi": 434,
+      "kepadatan": 0.434,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 86.8,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 32.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 24.0
+        },
+        "LeleKuntet": {
+          "jumlah": 59,
+          "ukuran_rata2": 12.4
+        }
+      }
+    },
+    {
+      "hari": 25,
+      "total_populasi": 432,
+      "kepadatan": 0.432,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 86.4,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 33.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 24.75
+        },
+        "LeleKuntet": {
+          "jumlah": 57,
+          "ukuran_rata2": 12.75
+        }
+      }
+    },
+    {
+      "hari": 26,
+      "total_populasi": 430,
+      "kepadatan": 0.43,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 86.0,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 34.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 25.5
+        },
+        "LeleKuntet": {
+          "jumlah": 55,
+          "ukuran_rata2": 13.1
+        }
+      }
+    },
+    {
+      "hari": 27,
+      "total_populasi": 428,
+      "kepadatan": 0.428,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 85.6,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 35.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 26.25
+        },
+        "LeleKuntet": {
+          "jumlah": 53,
+          "ukuran_rata2": 13.45
+        }
+      }
+    },
+    {
+      "hari": 28,
+      "total_populasi": 426,
+      "kepadatan": 0.426,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 85.2,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 36.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 27.0
+        },
+        "LeleKuntet": {
+          "jumlah": 51,
+          "ukuran_rata2": 13.8
+        }
+      }
+    },
+    {
+      "hari": 29,
+      "total_populasi": 424,
+      "kepadatan": 0.424,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 84.8,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 37.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 27.75
+        },
+        "LeleKuntet": {
+          "jumlah": 49,
+          "ukuran_rata2": 14.15
+        }
+      }
+    },
+    {
+      "hari": 30,
+      "total_populasi": 422,
+      "kepadatan": 0.422,
+      "pakan_cukup": true,
+      "korban_kanibal": 2,
+      "survival_rate": 84.4,
+      "catatan_strategi": "Tidak ada intervensi sortir.",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 100,
+          "ukuran_rata2": 38.0
+        },
+        "LeleNormal": {
+          "jumlah": 275,
+          "ukuran_rata2": 28.5
+        },
+        "LeleKuntet": {
+          "jumlah": 47,
+          "ukuran_rata2": 14.5
+        }
+      }
+    }
+  ]
+}
