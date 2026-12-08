@@ -1,0 +1,31 @@
+hari,total_populasi,kepadatan,pakan_cukup,korban_kanibal,survival_rate,catatan_strategi
+1,497,0.497,True,3,99.4,Pemantauan rutin (bukan jadwal sortir).
+2,494,0.494,True,3,98.8,Pemantauan rutin (bukan jadwal sortir).
+3,491,0.491,True,3,98.2,Pemantauan rutin (bukan jadwal sortir).
+4,488,0.488,True,3,97.6,Pemantauan rutin (bukan jadwal sortir).
+5,485,0.485,True,3,97.0,Pemantauan rutin (bukan jadwal sortir).
+6,482,0.482,True,3,96.4,Pemantauan rutin (bukan jadwal sortir).
+7,481,0.481,True,1,96.2,Sortir dijalankan (selisih awal 7.90 > ambang 3.00).
+8,480,0.48,True,1,96.0,Pemantauan rutin (bukan jadwal sortir).
+9,478,0.478,True,2,95.6,Pemantauan rutin (bukan jadwal sortir).
+10,476,0.476,True,2,95.2,Pemantauan rutin (bukan jadwal sortir).
+11,474,0.474,True,2,94.8,Pemantauan rutin (bukan jadwal sortir).
+12,472,0.472,True,2,94.4,Pemantauan rutin (bukan jadwal sortir).
+13,470,0.47,True,2,94.0,Pemantauan rutin (bukan jadwal sortir).
+14,469,0.469,True,1,93.8,Sortir dijalankan (selisih awal 8.50 > ambang 3.00).
+15,468,0.468,True,1,93.6,Pemantauan rutin (bukan jadwal sortir).
+16,467,0.467,True,1,93.4,Pemantauan rutin (bukan jadwal sortir).
+17,466,0.466,True,1,93.2,Pemantauan rutin (bukan jadwal sortir).
+18,465,0.465,True,1,93.0,Pemantauan rutin (bukan jadwal sortir).
+19,464,0.464,True,1,92.8,Pemantauan rutin (bukan jadwal sortir).
+20,463,0.463,True,1,92.6,Pemantauan rutin (bukan jadwal sortir).
+21,462,0.462,True,1,92.4,Sortir dijalankan (selisih awal 8.80 > ambang 3.00).
+22,461,0.461,True,1,92.2,Pemantauan rutin (bukan jadwal sortir).
+23,460,0.46,True,1,92.0,Pemantauan rutin (bukan jadwal sortir).
+24,459,0.459,True,1,91.8,Pemantauan rutin (bukan jadwal sortir).
+25,458,0.458,True,1,91.6,Pemantauan rutin (bukan jadwal sortir).
+26,457,0.457,True,1,91.4,Pemantauan rutin (bukan jadwal sortir).
+27,456,0.456,True,1,91.2,Pemantauan rutin (bukan jadwal sortir).
+28,456,0.456,True,0,91.2,Sortir dijalankan (selisih awal 8.95 > ambang 3.00).
+29,456,0.456,True,0,91.2,Pemantauan rutin (bukan jadwal sortir).
+30,456,0.456,True,0,91.2,Pemantauan rutin (bukan jadwal sortir).
