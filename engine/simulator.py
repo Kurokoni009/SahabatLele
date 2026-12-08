@@ -1,6 +1,6 @@
 from models.exceptions import InputTidakValidError, ValueError
 from models.kolam import Kolam
-from models.lele import Lele
+from models.lele import Lele, LeleBongsor, LeleKuntet, LeleNormal
 from models.strategi import StrategiBudidaya
 
 
@@ -30,6 +30,43 @@ class SimulatorEngine:
         self.riwayat_harian: list[dict[str, object]] = []
 
         self.kolam.perbarui_kepadatan(self.populasi_awal)
+
+    @staticmethod
+    def buat_populasi_dari_total(
+        total_bibit: int,
+        ukuran_awal: float = 5.0,
+        proporsi_bongsor: float = 0.10,
+        proporsi_normal: float = 0.75,
+        proporsi_kuntet: float = 0.15,
+    ) -> list[Lele]:
+        if total_bibit < 2:
+            raise InputTidakValidError(
+                "Total bibit awal minimal 2 ekor agar dinamika populasi dapat disimulasikan.",
+                field="total_bibit",
+            )
+
+        total_proporsi = proporsi_bongsor + proporsi_normal + proporsi_kuntet
+        if total_proporsi <= 0 or any(
+            p < 0 for p in (proporsi_bongsor, proporsi_normal, proporsi_kuntet)
+        ):
+            raise InputTidakValidError(
+                "Proporsi kategori harus bernilai non-negatif dan berjumlah > 0.",
+                field="proporsi",
+            )
+
+        p_bongsor = proporsi_bongsor / total_proporsi
+        p_normal = proporsi_normal / total_proporsi
+
+        jml_bongsor = int(total_bibit * p_bongsor)
+        jml_normal_sementara = int(total_bibit * p_normal)
+        jml_kuntet = max(0, total_bibit - jml_bongsor - jml_normal_sementara)
+        jml_normal = total_bibit - jml_bongsor - jml_kuntet
+
+        return [
+            LeleBongsor(jumlah=jml_bongsor, ukuran_rata2=ukuran_awal * 1.25),
+            LeleNormal(jumlah=jml_normal, ukuran_rata2=ukuran_awal),
+            LeleKuntet(jumlah=jml_kuntet, ukuran_rata2=ukuran_awal * 0.75),
+        ]
 
     def _hitung_kanibalisme_harian(
         self,
