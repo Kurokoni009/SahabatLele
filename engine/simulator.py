@@ -1,27 +1,41 @@
-from models.exceptions import InputTidakValidError, ValueError
+"""Mesin simulasi harian SahabatLele dengan validasi minimal & logika berbasis referensi.
+
+Mengaitkan selisih ukuran (size heterogeneity), kecukupan pakan (multiplier saat defisit),
+kepadatan kolam, dan faktor lingkungan terhadap kanibalisme serta pertumbuhan harian.
+"""
+
+from models.exceptions import InputTidakValidError
 from models.kolam import Kolam
-from models.lele import Lele, LeleBongsor, LeleKuntet, LeleNormal
+from models.lele import Lele
 from models.strategi import StrategiBudidaya
 
 
 class SimulatorEngine:
+    """Menjalankan loop simulasi harian, mencatat riwayat, dan membuat ringkasan."""
+
     def __init__(
         self,
         kolam: Kolam,
         populasi: list[Lele],
         strategi: StrategiBudidaya,
         sensitivitas_kanibal: float = 0.05,
-        sensivitas_kanibal: float | None = None,
     ) -> None:
-        if sensivitas_kanibal is not None:
-            sensitivitas_kanibal = sensivitas_kanibal
         if not populasi:
-            raise ValueError("Populasi awal tidak boleh kosong", field="populasi")
+            raise InputTidakValidError("Populasi awal tidak boleh kosong.", field="populasi")
+
         total_awal = sum(ikan.jumlah for ikan in populasi)
         if total_awal < 2:
-            raise ValueError("Total bibit awal minimal 2 ekor", field="populasi")
+            raise InputTidakValidError(
+                "Total bibit awal minimal 2 ekor agar interaksi populasi dapat disimulasikan.",
+                field="populasi",
+            )
+
         if sensitivitas_kanibal < 0:
-            raise ValueError("Sensitivitas kanibalisme tidak boleh negatif", field="sensitivitas_kanibal")
+            raise InputTidakValidError(
+                "Sensitivitas kanibalisme tidak boleh negatif.",
+                field="sensitivitas_kanibal",
+            )
+
         self.kolam = kolam
         self.populasi = populasi
         self.strategi = strategi
@@ -31,48 +45,8 @@ class SimulatorEngine:
 
         self.kolam.perbarui_kepadatan(self.populasi_awal)
 
-    @staticmethod
-    def buat_populasi_dari_total(
-        total_bibit: int,
-        ukuran_awal: float = 5.0,
-        proporsi_bongsor: float = 0.10,
-        proporsi_normal: float = 0.75,
-        proporsi_kuntet: float = 0.15,
-    ) -> list[Lele]:
-        if total_bibit < 2:
-            raise InputTidakValidError(
-                "Total bibit awal minimal 2 ekor agar dinamika populasi dapat disimulasikan.",
-                field="total_bibit",
-            )
-
-        total_proporsi = proporsi_bongsor + proporsi_normal + proporsi_kuntet
-        if total_proporsi <= 0 or any(
-            p < 0 for p in (proporsi_bongsor, proporsi_normal, proporsi_kuntet)
-        ):
-            raise InputTidakValidError(
-                "Proporsi kategori harus bernilai non-negatif dan berjumlah > 0.",
-                field="proporsi",
-            )
-
-        p_bongsor = proporsi_bongsor / total_proporsi
-        p_normal = proporsi_normal / total_proporsi
-
-        jml_bongsor = int(total_bibit * p_bongsor)
-        jml_normal_sementara = int(total_bibit * p_normal)
-        jml_kuntet = max(0, total_bibit - jml_bongsor - jml_normal_sementara)
-        jml_normal = total_bibit - jml_bongsor - jml_kuntet
-
-        return [
-            LeleBongsor(jumlah=jml_bongsor, ukuran_rata2=ukuran_awal * 1.25),
-            LeleNormal(jumlah=jml_normal, ukuran_rata2=ukuran_awal),
-            LeleKuntet(jumlah=jml_kuntet, ukuran_rata2=ukuran_awal * 0.75),
-        ]
-
-    def _hitung_kanibalisme_harian(
-        self,
-        pakan_cukup: bool,
-        faktor_lingkungan: float,
-    ) -> int:
+    def _hitung_kanibalisme_harian(self, pakan_cukup: bool, faktor_lingkungan: float) -> int:
+        """Menghitung mortalitas kanibalisme harian berdasarkan kesenjangan ukuran & pakan."""
         aktif = [ikan for ikan in self.populasi if ikan.jumlah > 0]
         if len(aktif) < 2:
             return 0
@@ -86,13 +60,14 @@ class SimulatorEngine:
         if selisih_ukuran <= 0.5:
             return 0
 
-        pengali_lapar = 1.0 if pakan_cukup else 1.8
+        # Defisit pakan memperbesar pengali risiko kanibalisme (Hecht & Appelbaum; Baras & Jobling)
+        pengali_pakan = 1.0 if pakan_cukup else 1.8
         tekanan_kepadatan = max(0.5, self.kolam.kepadatan_saat_ini)
         skor_kanibal = (
             (selisih_ukuran / max(1.0, terkecil.ukuran_rata2))
             * terkecil.hitung_kerentanan_kanibal()
             * tekanan_kepadatan
-            * pengali_lapar
+            * pengali_pakan
             * max(0.1, faktor_lingkungan)
             * self.sensitivitas_kanibal
         )
@@ -121,7 +96,6 @@ class SimulatorEngine:
 
         korban_kanibal = self._hitung_kanibalisme_harian(pakan_cukup, faktor_lingkungan)
         total_akhir_hari = sum(ikan.jumlah for ikan in self.populasi)
-        kepadatan = self.kolam.perbarui_kepadatan(total_akhir_hari)
 
         detail_kategori = {
             ikan.kategori: {
