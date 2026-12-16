@@ -3,13 +3,12 @@
 Rujukan:
 - Mwangi et al. (2020): penyortiran tiap 2 minggu (14 hari) menghasilkan bobot akhir
   tertinggi (51,72 g) dan FCR terbaik (1,21) dibanding 4 minggu (1,42) dan tanpa sortir (1,81).
-- Baras & Jobling (2002) / Hecht & Appelbaum (1988): penyortiran dilakukan untuk menjaga
-  rasio panjang individu terbesar terhadap terkecil <= 1.40x guna mencegah kanibalisme.
-- Dosis pakan harian fase pendederan-pembesaran awal lele: ~5.5% biomassa/hari (cukup)
-  vs ~2.5% biomassa/hari (defisit).
+- Mwangi et al. (2020, hlm. 6, merujuk Ribeiro & Qin) & Abdelhamid et al. (2010): pemisahan
+  individu terbesar (biggest fry) menjaga rasio panjang predator/mangsa <= 1.40x.
+- Solomon & Okomoda (2012): dosis pakan harian fase benih-pembesaran awal ~5% biomassa/hari
+  (dikalibrasi ~5.5% cukup vs ~2.5% defisit).
 """
 
-import math
 from abc import ABC, abstractmethod
 
 from models.exceptions import InputTidakValidError
@@ -69,7 +68,7 @@ class StrategiSortirRutin(StrategiBudidaya):
         super().__init__(f"Sortir Rutin (Setiap {interval_hari} Hari)")
         if interval_hari < 1:
             raise InputTidakValidError("Interval sortir minimal 1 hari.", field="interval_hari")
-        if not math.isfinite(ambang_rasio_ukuran) or ambang_rasio_ukuran <= 1.0:
+        if ambang_rasio_ukuran <= 1.0:
             raise InputTidakValidError(
                 "Ambang rasio ukuran sortir harus lebih dari 1.0 (rujukan kritis: 1.40).",
                 field="ambang_rasio_ukuran",

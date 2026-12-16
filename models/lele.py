@@ -1,14 +1,13 @@
 """Hierarki kategori ukuran lele berdasarkan fenomena heterogenitas ukuran (Clarias spp.).
 
 Rujukan:
-- Hecht & Appelbaum (1988); Baras & Jobling (2002) tentang shooters/jumpers vs. runts.
-- Panduan Teknis KKP / Minapoli: tebar benih 5-9 cm mencapai ukuran konsumsi (~20-25 cm)
+- Mwangi et al. (2020) & Abdelhamid et al. (2010) tentang variasi ukuran (shooters vs. runts).
+- Kep. Dirjen PB No. 381/2024 (KKP) & panduan budidaya: standar benih 6 cm mencapai ukuran konsumsi (~20-25 cm)
   dalam 40-80 hari (laju pertumbuhan panjang normal ~0.20-0.25 cm/hari).
 - Hubungan Panjang-Bobot (Froese, 2006; studi Clarias gariepinus): W (gram) = (K / 100) * L^3
   dengan faktor kondisi K ~ 1.0.
 """
 
-import math
 from abc import ABC, abstractmethod
 
 from models.exceptions import InputTidakValidError
@@ -22,9 +21,8 @@ class Lele(ABC):
     def __init__(self, kategori: str, jumlah: int, ukuran_rata2: float) -> None:
         if jumlah < 0:
             raise InputTidakValidError("Jumlah ikan tidak boleh negatif.", field="jumlah")
-        if not math.isfinite(ukuran_rata2) or ukuran_rata2 <= 0:
-            raise InputTidakValidError(
-                "Ukuran rata-rata ikan harus lebih dari 0.", field="ukuran_rata2_cm")
+        if ukuran_rata2 <= 0:
+            raise InputTidakValidError("Ukuran rata-rata ikan harus lebih dari 0.", field="ukuran_rata2")
 
         self.kategori = kategori
         self._jumlah = int(jumlah)

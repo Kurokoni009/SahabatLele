@@ -1,13 +1,12 @@
 """Mesin simulasi harian SahabatLele dengan kalkulasi biologis & FCR berbasis rujukan.
 
 Rujukan utama:
-- Baras & Jobling (2002) & Hecht & Appelbaum (1988): ambang rasio panjang kritis
-  kanibalisme ~1.40x dan pengaruh dominan ketersediaan pakan.
-- Mwangi et al. (2020): pengaruh frekuensi grading terhadap FCR dan pertumbuhan.
+- Mwangi et al. (2020, hlm. 6 & Tabel 1-2): ambang rasio panjang kritis kanibalisme
+  (mangsa <= 78% panjang predator / >= 1.28x; target proteksi <= 1.40x) dan pengaruh
+  frekuensi grading terhadap FCR serta pertumbuhan.
+- Solomon & Okomoda (2012): pengaruh ketersediaan pakan (~5% bobot tubuh) terhadap agresivitas.
 - Rumus FCR (OOP_Laporan / PakanPabrik.com): FCR = F / (Wt + D - W0).
 """
-
-import math
 
 from models.exceptions import InputTidakValidError
 from models.kolam import Kolam
@@ -18,7 +17,7 @@ from models.strategi import StrategiBudidaya
 class SimulatorEngine:
     """Menjalankan loop simulasi harian, mencatat riwayat, FCR, dan ringkasan."""
 
-    AMBANG_RASIO_KANIBAL = 1.40  # Rasio panjang kritis predator/mangsa (Baras & Jobling, 2002)
+    AMBANG_RASIO_KANIBAL = 1.40  # Rasio panjang kritis predator/mangsa (Mwangi et al., 2020)
 
     def __init__(
         self,
@@ -37,7 +36,7 @@ class SimulatorEngine:
                 field="populasi",
             )
 
-        if not math.isfinite(sensitivitas_kanibal) or sensitivitas_kanibal < 0:
+        if sensitivitas_kanibal < 0:
             raise InputTidakValidError(
                 "Sensitivitas kanibalisme tidak boleh negatif.",
                 field="sensitivitas_kanibal",
