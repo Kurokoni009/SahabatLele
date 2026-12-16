@@ -4,7 +4,7 @@ import tkinter as tk
 
 import customtkinter as ctk
 
-from models.exceptions import ValueError as GalatDomain
+from models.exceptions import InputTidakValidError
 from ui import theme
 from ui.controller import KATEGORI, PeristiwaHari, SesiSimulasi, tingkat_risiko
 from ui.halaman import Halaman
@@ -163,7 +163,7 @@ class HalamanSimulasi(Halaman):
         self.berjalan = False
         try:
             self.sesi = SesiSimulasi(self.app.data.cfg)
-        except GalatDomain as e:
+        except InputTidakValidError as e:
             self.sesi = None
             self.app.notifikasi.tampil(f"Pengaturan belum valid: {e.pesan}", "galat", 6)
             self.after(50, lambda: self.app.tampilkan("konfigurasi"))
@@ -234,7 +234,7 @@ class HalamanSimulasi(Halaman):
         interval = INTERVAL_HARI_MS[self.kecepatan.get()]
         try:
             ev = self.sesi.langkah()
-        except GalatDomain as e:
+        except InputTidakValidError as e:
             self._jeda()
             self.app.notifikasi.tampil(e.pesan, "galat")
             return

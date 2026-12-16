@@ -6,7 +6,6 @@ from dataclasses import replace
 import customtkinter as ctk
 
 from models.exceptions import InputTidakValidError
-from models.exceptions import ValueError as GalatDomain
 from ui import controller as ctl
 from ui import theme
 from ui.controller import KATEGORI, KonfigurasiSimulasi
@@ -299,7 +298,7 @@ class HalamanKonfigurasi(Halaman):
         self.info_tampung.configure(text=f"Daya tampung: {cfg.kapasitas_maks} ekor")
         try:
             ctl.validasi(cfg)
-        except GalatDomain as e:
+        except InputTidakValidError as e:
             self._tampil_galat(e)
             self._perbarui_distribusi(cfg)
             return
@@ -341,7 +340,7 @@ class HalamanKonfigurasi(Halaman):
         try:
             cfg = self._baca()
             ctl.validasi(cfg)
-        except GalatDomain as e:
+        except InputTidakValidError as e:
             self._tampil_galat(e)
             self.app.notifikasi.tampil(e.pesan, "galat", 6)
             return
@@ -359,7 +358,7 @@ class HalamanKonfigurasi(Halaman):
     def _baca_aman(self):
         try:
             return self._baca()
-        except GalatDomain:
+        except InputTidakValidError:
             return None
 
     def on_hide(self) -> None:

@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import customtkinter as ctk
 
-from models.exceptions import ValueError as GalatDomain
+from models.exceptions import InputTidakValidError
 from ui import charts, theme
 from ui import controller as ctl
 from ui.controller import HasilSimulasi, KonfigurasiSimulasi, SesiSimulasi
@@ -156,7 +156,7 @@ class HalamanPerbandingan(Halaman):
                 sesi = SesiSimulasi(s.bangun_cfg(dasar))
                 sesi.jalankan_semua()
                 hasil.append(sesi.hasil())
-        except GalatDomain as e:
+        except InputTidakValidError as e:
             self.app.notifikasi.tampil(e.pesan, "galat", 6)
             return
         self.hasil = hasil
