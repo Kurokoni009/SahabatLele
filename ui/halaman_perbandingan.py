@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import tkinter as tk
 from dataclasses import replace
 
@@ -10,7 +11,7 @@ from ui import charts, theme
 from ui import controller as ctl
 from ui.controller import HasilSimulasi, KonfigurasiSimulasi, SesiSimulasi
 from ui.halaman import Halaman
-from ui.widgets import Tabel, dropdown, entry, kartu, label, segmen, tombol
+from ui.widgets import Tabel, dropdown, entry, kartu, label, petunjuk, segmen, tombol
 
 DEFAULT = [
     ("A", "Tanpa Intervensi", "Cukup"),
@@ -27,8 +28,8 @@ class _KartuSkenario(ctk.CTkFrame):
         self.aktif = tk.BooleanVar(value=True)
         self.strategi = tk.StringVar(value=strategi)
         self.pakan = tk.StringVar(value=pakan)
-        self.interval = tk.StringVar(value="7")
-        self.ambang = tk.StringVar(value="3")
+        self.interval = tk.StringVar(value="14")
+        self.ambang = tk.StringVar(value="1.40")
         self.transisi = tk.StringVar(value="10")
         kepala = ctk.CTkFrame(self, fg_color="transparent")
         kepala.pack(fill="x", padx=14, pady=(12, 4))
@@ -46,9 +47,11 @@ class _KartuSkenario(ctk.CTkFrame):
         self.param.pack(fill="x", padx=14, pady=(0, 12))
         self.f_sortir = ctk.CTkFrame(self.param, fg_color="transparent")
         label(self.f_sortir, "Sortir tiap (hari)", 11, warna=theme.MUTED).grid(row=0, column=0, sticky="w")
-        label(self.f_sortir, "Ambang selisih (cm)", 11, warna=theme.MUTED).grid(row=0, column=1, sticky="w", padx=(10, 0))
+        label(self.f_sortir, "Ambang Rasio Ukuran (x)", 11, warna=theme.MUTED).grid(row=0, column=1, sticky="w", padx=(10, 0))
         entry(self.f_sortir, self.interval, 100).grid(row=1, column=0, sticky="w")
         entry(self.f_sortir, self.ambang, 100).grid(row=1, column=1, sticky="w", padx=(10, 0))
+        petunjuk(self.f_sortir, "Panjang terbesar ÷ terkecil; nilainya harus >1,0.", 280).grid(
+            row=2, column=0, columnspan=2, sticky="w", pady=(2, 0))
         self.f_bertahap = ctk.CTkFrame(self.param, fg_color="transparent")
         label(self.f_bertahap, "Pakan penuh mulai hari ke-", 11, warna=theme.MUTED).pack(anchor="w")
         entry(self.f_bertahap, self.transisi, 100).pack(anchor="w")
@@ -69,13 +72,19 @@ class _KartuSkenario(ctk.CTkFrame):
                 n = float(v.get().strip().replace(",", "."))
             except ValueError:
                 raise ctl.InputTidakValidError(f"Skenario {self.huruf}: {nama} harus berupa angka.", field=nama) from None
+            if not math.isfinite(n):
+                raise ctl.InputTidakValidError(
+                    f"Skenario {self.huruf}: {nama} harus berupa angka yang valid.", field=nama)
+            if bulat and n != int(n):
+                raise ctl.InputTidakValidError(
+                    f"Skenario {self.huruf}: {nama} harus bilangan bulat.", field=nama)
             return int(n) if bulat else n
         return replace(
             dasar, nama_skenario=f"{self.huruf}. {self.strategi.get()}",
             strategi=self.strategi.get(),
             porsi_pakan_persen=ctl.porsi_untuk(self.pakan.get() == "Cukup", dasar.porsi_pakan_persen),
             interval_sortir=angka(self.interval, "interval sortir", True),
-            ambang_selisih=angka(self.ambang, "ambang selisih", False),
+            ambang_rasio_ukuran=angka(self.ambang, "ambang rasio ukuran", False),
             hari_transisi=angka(self.transisi, "hari transisi", True))
 
 
@@ -122,9 +131,12 @@ class HalamanPerbandingan(Halaman):
         tb = kartu(self.hasil_frame)
         tb.grid(row=1, column=0, columnspan=2, sticky="ew", padx=10, pady=(0, 8))
         label(tb, "Tabel perbandingan", 13, True).pack(padx=16, pady=(12, 4), anchor="w")
-        self.tabel = Tabel(tb, [("Skenario", 200, "w"), ("Strategi pakan", 240, "w"),
-                                ("Strategi sortir", 170, "w"), ("Survival rate", 120, "center"),
-                                ("Populasi akhir", 130, "center"), ("Kanibalisme", 120, "center")], tinggi=3)
+        self.tabel = Tabel(tb, [("Skenario", 125, "w"), ("Strategi pakan", 130, "w"),
+                                ("Strategi sortir", 110, "w"), ("Survival", 70, "center"),
+                                ("Di kolam", 70, "center"), ("Tersortir", 70, "center"),
+                                ("Total hidup", 75, "center"), ("FCR", 55, "center"),
+                                ("Pakan kg", 70, "center"), ("Luas m²", 65, "center"),
+                                ("Kanibalisme", 80, "center")], tinggi=3)
         self.tabel.pack(fill="x", padx=14, pady=(0, 14))
         g1 = kartu(self.hasil_frame)
         g1.grid(row=2, column=0, sticky="nsew", padx=(10, 4), pady=(0, 8))
@@ -157,12 +169,12 @@ class HalamanPerbandingan(Halaman):
                 sesi.jalankan_semua()
                 hasil.append(sesi.hasil())
         except InputTidakValidError as e:
-            self.app.notifikasi.tampil(e.pesan, "galat", 6)
+            self.app.notifikasi.tampil(ctl.pesan_validasi(e), "galat", 6)
             return
         self.hasil = hasil
         self.btn_simpan.configure(state="normal")
         self.hasil_frame.grid()
-        terbaik = max(hasil, key=lambda h: (h.survival, h.populasi_akhir))
+        terbaik = max(hasil, key=lambda h: (h.survival, h.total_populasi_hidup))
         seri = [h for h in hasil if h.survival == terbaik.survival]
         if len(seri) > 1:
             self.teks_kesimpulan.configure(text="Hasilnya imbang. Beberapa skenario memiliki survival rate yang sama.")
@@ -176,21 +188,24 @@ class HalamanPerbandingan(Halaman):
         for h in hasil:
             c = KonfigurasiSimulasi(**{k: v for k, v in h.konfigurasi.items()
                                        if k in KonfigurasiSimulasi.__dataclass_fields__})
-            baris.append((h.nama, ctl.label_pakan(c), ctl.label_sortir(c), f"{h.survival:.1f}%",
-                          f"{h.populasi_akhir} ekor", f"{h.total_kanibal} ekor"))
+            baris.append((
+                h.nama, ctl.label_pakan(c), ctl.label_sortir(c), f"{h.survival:.1f}%",
+                h.populasi_akhir_kolam, h.populasi_tersortir, h.total_populasi_hidup,
+                f"{h.fcr:.2f}", f"{h.total_pakan_kg:.3f}", f"{h.luas_m2:g}",
+                h.total_kanibal))
             tag.append(("terbaik",) if (h is terbaik and len(seri) == 1) else ())
         self.tabel.isi(baris, tag)
         nama = [h.nama.split(".")[0] for h in hasil]
         charts.gambar_batang(self.fig1, self.axes1[0], self.kv1, nama, [round(h.survival, 1) for h in hasil],
                              "Survival rate", "%")
-        charts.gambar_batang(self.fig1, self.axes1[1], self.kv1, nama, [h.populasi_akhir for h in hasil],
-                             "Populasi akhir")
+        charts.gambar_batang(self.fig1, self.axes1[1], self.kv1, nama,
+                             [h.total_populasi_hidup for h in hasil], "Total ikan hidup")
         charts.gambar_batang(self.fig1, self.axes1[2], self.kv1, nama, [h.total_kanibal for h in hasil],
                              "Kanibalisme", warna=[theme.DANGER] * 3)
         deret = []
         for h in hasil:
-            hari, data = h.deret_populasi()
-            deret.append((h.nama, hari, [sum(data[k][i] for k in data) for i in range(len(hari))]))
+            hari, total = h.deret_total_hidup()
+            deret.append((h.nama, hari, total))
         charts.gambar_garis_skenario(self.fig2, self.ax2, self.kv2, deret)
 
     def _simpan(self) -> None:

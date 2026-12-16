@@ -8,6 +8,7 @@ Rujukan:
   dengan faktor kondisi K ~ 1.0.
 """
 
+import math
 from abc import ABC, abstractmethod
 
 from models.exceptions import InputTidakValidError
@@ -21,8 +22,9 @@ class Lele(ABC):
     def __init__(self, kategori: str, jumlah: int, ukuran_rata2: float) -> None:
         if jumlah < 0:
             raise InputTidakValidError("Jumlah ikan tidak boleh negatif.", field="jumlah")
-        if ukuran_rata2 <= 0:
-            raise InputTidakValidError("Ukuran rata-rata ikan harus lebih dari 0.", field="ukuran_rata2")
+        if not math.isfinite(ukuran_rata2) or ukuran_rata2 <= 0:
+            raise InputTidakValidError(
+                "Ukuran rata-rata ikan harus lebih dari 0.", field="ukuran_rata2_cm")
 
         self.kategori = kategori
         self._jumlah = int(jumlah)

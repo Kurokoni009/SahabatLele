@@ -44,7 +44,7 @@ halaman_*.py          satu berkas untuk tiap halaman
 ## Cara kerjanya
 Tampilan tidak menghitung apa pun sendiri. Setiap hari simulasi, `controller.py` memanggil `SimulatorEngine.jalankan_hari()` satu kali, lalu hasilnya dikirim ke kolam dan panel angka untuk digambar.
 
-Dalam satu hari, mesin bekerja dengan urutan: hitung kepadatan kolam, cek apakah pakan cukup, jalankan strategi (misalnya sortir), ikan tumbuh, lalu hitung kanibalisme. Skor kanibalisme bergantung pada selisih ukuran ikan terbesar dan terkecil, kerentanan ikan terkecil, kepadatan kolam, dan status lapar. Ikan yang lapar dihitung 1,8 kali lebih agresif.
+Dalam satu hari, mesin bekerja dengan urutan: hitung rasio kepadatan kolam dan kepadatan ekor per meter persegi, cek apakah pakan cukup, jalankan strategi (misalnya sortir), ikan tumbuh, lalu hitung kanibalisme. Risiko kanibalisme ditentukan oleh rasio panjang ikan terbesar terhadap terkecil, kerentanan ikan terbesar, kepadatan, kecukupan pakan, dan faktor lingkungan kolam. Pakan harian dihitung sebagai 5,5% biomassa saat cukup atau 2,5% saat defisit. Hasil mencatat jumlah yang masih di kolam terpisah dari ikan hidup yang sudah disortir, serta FCR.
 
 Kolam hanya muat sekitar 26 ikon, jadi satu ikon bisa mewakili beberapa ekor. Misalnya pada 600 bibit, satu ikon mewakili 24 ekor.
 
@@ -56,9 +56,12 @@ Beberapa angka ditetapkan di aplikasi, bukan berasal dari mesin atau data lapang
 - Ukuran bibit awal dibatasi 1 sampai 20 cm, dan lama simulasi paling lama 120 hari.
 
 Batasan lain:
-- Jenis kolam belum mempengaruhi hasil, karena di mesin ketiganya memakai faktor lingkungan yang sama.
+- Jenis kolam memengaruhi faktor lingkungan dan pertumbuhan melalui model masing-masing.
 - Strategi pakan bertahap hanya berbeda dari tanpa intervensi bila pakan awalnya di bawah 3 persen.
-- Meter risiko di halaman simulasi adalah perkiraan memakai rumus yang sama dengan mesin. Jumlah korban yang sebenarnya tetap dihitung mesin.
+- Sortir rutin berjalan setiap 14 hari secara default ketika rasio ukuran mencapai 1,40x.
+- Meter risiko di halaman simulasi mengikuti ambang rasio kanibalisme mesin. Jumlah korban yang sebenarnya tetap dihitung mesin.
+
+Hasil disimpan sebagai JSON dan diekspor sebagai CSV. Aplikasi ini tidak menggunakan SQLite.
 
 ## Tim
 - Narendra F. A. (021)

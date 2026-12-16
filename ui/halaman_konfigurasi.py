@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import tkinter as tk
 from dataclasses import replace
 
@@ -115,7 +116,7 @@ class HalamanKonfigurasi(Halaman):
             label(sel, theme.NAMA_KATEGORI[kat].replace("Lele ", ""), 11, warna=theme.MUTED).pack(anchor="w")
             entry(sel, self.v[kunci], 90).pack(anchor="w")
         petunjuk(k, f"Rentang {ctl.UKURAN_MIN:g}–{ctl.UKURAN_MAKS:g} cm. Urutan harus Bongsor ≥ Normal ≥ Kuntet. "
-                    "Makin besar selisihnya, makin tinggi risiko kanibalisme.", 520
+                    "Makin besar rasio ukurannya, makin tinggi risiko kanibalisme.", 520
                  ).pack(anchor="w", padx=16, pady=(4, 14))
 
     def _slider_persen(self, f, kunci: str):
@@ -159,9 +160,9 @@ class HalamanKonfigurasi(Halaman):
         self.param.pack(fill="x", padx=16, pady=(6, 0))
         self.p_sortir = ctk.CTkFrame(self.param, fg_color="transparent")
         self.p_bertahap = ctk.CTkFrame(self.param, fg_color="transparent")
-        for teks, kunci, hint in (("Sortir tiap berapa hari?", "interval", "Contoh: 7 = sortir seminggu sekali."),
-                                  ("Ambang selisih ukuran (cm)", "ambang",
-                                   "Sortir baru dijalankan jika selisih ikan terbesar dan terkecil melewati angka ini.")):
+        for teks, kunci, hint in (("Sortir tiap berapa hari?", "interval", "Contoh: 14 = sortir dua minggu sekali."),
+                                  ("Ambang Rasio Ukuran (x)", "ambang",
+                                   "Sortir dijalankan jika panjang ikan terbesar dibagi terkecil mencapai rasio ini (lebih dari 1,0).")):
             self._baris(self.p_sortir, teks, lambda f, kk=kunci: entry(f, self.v[kk], 110), hint, 480)
         self._baris(self.p_bertahap, "Pakan penuh mulai hari ke-", lambda f: entry(f, self.v["transisi"], 110),
                     "Sebelum hari ini, pakan dibatasi sesuai porsi pakan di atas.", 480)
@@ -215,6 +216,8 @@ class HalamanKonfigurasi(Halaman):
             n = float(teks)
         except ValueError:
             raise InputTidakValidError(f"{nama} harus berupa angka (contoh: 10).", field=field) from None
+        if not math.isfinite(n):
+            raise InputTidakValidError(f"{nama} harus berupa angka yang valid.", field=field)
         if bulat:
             if n != int(n):
                 raise InputTidakValidError(f"{nama} harus bilangan bulat.", field=field)
@@ -235,7 +238,8 @@ class HalamanKonfigurasi(Halaman):
             durasi_hari=self._angka("durasi", "durasi_hari", "Durasi", True),
             strategi=v["strategi"].get(),
             interval_sortir=self._angka("interval", "interval_sortir", "Interval sortir", True),
-            ambang_selisih=self._angka("ambang", "ambang_selisih", "Ambang selisih"),
+            ambang_rasio_ukuran=self._angka(
+                "ambang", "ambang_rasio_ukuran", "Ambang rasio ukuran"),
             hari_transisi=self._angka("transisi", "hari_transisi", "Hari transisi", True),
             sensitivitas=round(v["sens"].get(), 3))
 
@@ -247,7 +251,8 @@ class HalamanKonfigurasi(Halaman):
         v["ub"].set(f"{c.ukuran_bongsor:g}"); v["un"].set(f"{c.ukuran_normal:g}")
         v["uk"].set(f"{c.ukuran_kuntet:g}"); v["porsi"].set(c.porsi_pakan_persen)
         v["durasi"].set(str(c.durasi_hari)); v["strategi"].set(c.strategi)
-        v["interval"].set(str(c.interval_sortir)); v["ambang"].set(f"{c.ambang_selisih:g}")
+        v["interval"].set(str(c.interval_sortir))
+        v["ambang"].set(f"{c.ambang_rasio_ukuran:.2f}")
         v["transisi"].set(str(c.hari_transisi)); v["sens"].set(c.sensitivitas)
 
     def _standar(self) -> None:
@@ -310,7 +315,8 @@ class HalamanKonfigurasi(Halaman):
 
     def _tampil_galat(self, e) -> None:
         self.status.configure(text="Ada isian yang perlu diperbaiki:", text_color=theme.DANGER)
-        self.galat.teks.configure(text=e.pesan)
+        pesan = ctl.pesan_validasi(e)
+        self.galat.teks.configure(text=pesan)
         self.galat.pack(fill="x", padx=16, pady=(0, 4), after=self.status)
 
     def _perbarui_distribusi(self, cfg: KonfigurasiSimulasi) -> None:
@@ -342,7 +348,7 @@ class HalamanKonfigurasi(Halaman):
             ctl.validasi(cfg)
         except InputTidakValidError as e:
             self._tampil_galat(e)
-            self.app.notifikasi.tampil(e.pesan, "galat", 6)
+            self.app.notifikasi.tampil(ctl.pesan_validasi(e), "galat", 6)
             return
         self.app.data.cfg = cfg
         self.app.mulai_simulasi()

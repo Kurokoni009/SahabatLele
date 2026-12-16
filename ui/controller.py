@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
@@ -28,8 +29,8 @@ STRATEGI = ["Tanpa Intervensi", "Sortir Rutin", "Pakan Bertahap"]
 
 PENJELASAN_STRATEGI = {
     "Tanpa Intervensi": "Ikan dibiarkan tumbuh alami. Tidak ada sortir sama sekali.",
-    "Sortir Rutin": "Setiap beberapa hari ikan disortir. Jika selisih ukuran terlalu besar, "
-                    "ukuran dirapatkan supaya yang kecil tidak dimangsa.",
+    "Sortir Rutin": "Setiap beberapa hari ikan disortir. Jika rasio panjang ikan terbesar "
+                    "terhadap terkecil melewati ambang, Lele Bongsor dipisah.",
     "Pakan Bertahap": "Pakan dibatasi di awal, lalu dibuat penuh setelah hari transisi.",
 }
 
@@ -48,10 +49,10 @@ class KonfigurasiSimulasi:
     porsi_pakan_persen: float = 4.0
     durasi_hari: int = 30
     strategi: str = "Sortir Rutin"
-    interval_sortir: int = 7
-    ambang_selisih: float = 3.0
+    interval_sortir: int = 14
+    ambang_rasio_ukuran: float = 1.40
     hari_transisi: int = 10
-    sensitivitas: float = 0.05
+    sensitivitas: float = 0.04
 
     @property
     def kapasitas_maks(self) -> int:
@@ -88,7 +89,7 @@ def label_pakan(cfg: KonfigurasiSimulasi) -> str:
 
 def label_sortir(cfg: KonfigurasiSimulasi) -> str:
     if cfg.strategi == "Sortir Rutin":
-        return f"Rutin tiap {cfg.interval_sortir} hari"
+        return f"Tiap {cfg.interval_sortir} hari · ≥{cfg.ambang_rasio_ukuran:.2f}x"
     return "Tidak ada"
 
 
@@ -103,7 +104,7 @@ def validasi(cfg: KonfigurasiSimulasi) -> None:
         raise InputTidakValidError("Nama skenario tidak boleh kosong.", field="nama_skenario")
     if cfg.jenis_kolam not in JENIS_KOLAM:
         raise InputTidakValidError("Pilih jenis kolam terlebih dahulu.", field="jenis_kolam")
-    if cfg.luas_m2 <= 0:
+    if not math.isfinite(cfg.luas_m2) or cfg.luas_m2 <= 0:
         raise InputTidakValidError("Luas kolam harus lebih dari 0 m².", field="luas_m2")
     if cfg.jumlah_bibit < 2:
         raise InputTidakValidError("Jumlah bibit awal minimal 2 ekor.", field="jumlah_bibit")
@@ -133,7 +134,7 @@ def validasi(cfg: KonfigurasiSimulasi) -> None:
     if not (cfg.ukuran_bongsor >= cfg.ukuran_normal >= cfg.ukuran_kuntet):
         raise InputTidakValidError(
             "Urutan ukuran awal harus Bongsor ≥ Normal ≥ Kuntet.", field="ukuran")
-    if cfg.porsi_pakan_persen < 0:
+    if not math.isfinite(cfg.porsi_pakan_persen) or cfg.porsi_pakan_persen < 0:
         raise InputTidakValidError("Porsi pakan tidak boleh negatif.", field="porsi_pakan_persen")
     if not (1 <= cfg.durasi_hari <= DURASI_MAKS):
         raise InputTidakValidError(
@@ -143,19 +144,19 @@ def validasi(cfg: KonfigurasiSimulasi) -> None:
     if cfg.strategi == "Sortir Rutin":
         if cfg.interval_sortir < 1:
             raise InputTidakValidError("Interval sortir minimal 1 hari.", field="interval_sortir")
-        if cfg.ambang_selisih <= 0:
-            raise InputTidakValidError("Ambang selisih ukuran harus lebih dari 0.",
-                                       field="ambang_selisih")
+        if not math.isfinite(cfg.ambang_rasio_ukuran) or cfg.ambang_rasio_ukuran <= 1.0:
+            raise InputTidakValidError(
+                "Ambang rasio ukuran harus lebih dari 1.0.", field="ambang_rasio_ukuran")
     if cfg.strategi == "Pakan Bertahap" and cfg.hari_transisi < 1:
         raise InputTidakValidError("Hari transisi minimal hari ke-1.", field="hari_transisi")
-    if cfg.sensitivitas < 0:
+    if not math.isfinite(cfg.sensitivitas) or cfg.sensitivitas < 0:
         raise InputTidakValidError("Kerawanan kanibalisme tidak boleh negatif.",
                                    field="sensitivitas")
 
 
 def bangun_strategi(cfg: KonfigurasiSimulasi) -> StrategiBudidaya:
     if cfg.strategi == "Sortir Rutin":
-        return StrategiSortirRutin(cfg.interval_sortir, cfg.ambang_selisih, cfg.pakan_cukup)
+        return StrategiSortirRutin(cfg.interval_sortir, cfg.ambang_rasio_ukuran, cfg.pakan_cukup)
     if cfg.strategi == "Pakan Bertahap":
         return StrategiPakanBertahap(cfg.hari_transisi, cfg.pakan_cukup)
     return StrategiTanpaIntervensi(cfg.pakan_cukup)
@@ -163,15 +164,47 @@ def bangun_strategi(cfg: KonfigurasiSimulasi) -> StrategiBudidaya:
 
 def bangun_engine(cfg: KonfigurasiSimulasi) -> SimulatorEngine:
     validasi(cfg)
-    kolam = JENIS_KOLAM[cfg.jenis_kolam](kapasitas_maks=cfg.kapasitas_maks)
-    n = cfg.jumlah_per_kategori()
-    populasi = [
-        LeleBongsor(n["LeleBongsor"], cfg.ukuran_bongsor),
-        LeleNormal(n["LeleNormal"], cfg.ukuran_normal),
-        LeleKuntet(n["LeleKuntet"], cfg.ukuran_kuntet),
-    ]
-    return SimulatorEngine(kolam, populasi, bangun_strategi(cfg),
-                           sensitivitas_kanibal=cfg.sensitivitas)
+    try:
+        kolam = JENIS_KOLAM[cfg.jenis_kolam](
+            kapasitas_maks=cfg.kapasitas_maks, luas_m2=cfg.luas_m2)
+        n = cfg.jumlah_per_kategori()
+        populasi = [
+            LeleBongsor(n["LeleBongsor"], cfg.ukuran_bongsor),
+            LeleNormal(n["LeleNormal"], cfg.ukuran_normal),
+            LeleKuntet(n["LeleKuntet"], cfg.ukuran_kuntet),
+        ]
+        strategi = bangun_strategi(cfg)
+        return SimulatorEngine(kolam, populasi, strategi,
+                               sensitivitas_kanibal=cfg.sensitivitas)
+    except InputTidakValidError as e:
+        raise InputTidakValidError(e.pesan, field=e.field) from e
+
+
+def pesan_validasi(error: InputTidakValidError) -> str:
+    nama_field = {
+        "ambang_rasio_ukuran": "Ambang rasio ukuran",
+        "ambang rasio ukuran": "Ambang rasio ukuran",
+        "kapasitas_maks": "Kapasitas kolam",
+        "durasi_hari": "Durasi simulasi",
+        "hari_ke": "Hari simulasi",
+        "hari_transisi": "Hari transisi",
+        "interval_hari": "Interval sortir",
+        "interval_sortir": "Interval sortir",
+        "jenis_kolam": "Jenis kolam",
+        "jumlah_bibit": "Jumlah bibit",
+        "luas_m2": "Luas kolam",
+        "nama_skenario": "Nama skenario",
+        "pakan_cukup": "Porsi pakan",
+        "populasi": "Populasi awal",
+        "porsi_pakan_persen": "Porsi pakan",
+        "sensitivitas": "Sensitivitas kanibalisme",
+        "sensitivitas_kanibal": "Sensitivitas kanibalisme",
+        "total_hari": "Durasi simulasi",
+        "total_populasi_kolam": "Populasi kolam",
+        "ukuran": "Ukuran ikan",
+        "ukuran_rata2_cm": "Ukuran rata-rata ikan",
+    }.get(error.field)
+    return f"{nama_field}: {error.pesan}" if nama_field else error.pesan
 
 
 @dataclass
@@ -192,8 +225,28 @@ class HasilSimulasi:
         return int(self.ringkasan.get("populasi_awal", 0))
 
     @property
-    def populasi_akhir(self) -> int:
-        return int(self.ringkasan.get("populasi_akhir", 0))
+    def populasi_akhir_kolam(self) -> int:
+        return int(self.ringkasan.get("populasi_akhir_kolam", 0))
+
+    @property
+    def populasi_tersortir(self) -> int:
+        return int(self.ringkasan.get("populasi_tersortir", 0))
+
+    @property
+    def total_populasi_hidup(self) -> int:
+        return int(self.ringkasan.get("total_populasi_hidup", self.populasi_akhir_kolam))
+
+    @property
+    def fcr(self) -> float:
+        return float(self.ringkasan.get("fcr", 0.0))
+
+    @property
+    def total_pakan_kg(self) -> float:
+        return float(self.ringkasan.get("total_pakan_kg", 0.0))
+
+    @property
+    def luas_m2(self) -> float:
+        return float(self.ringkasan.get("luas_m2", 0.0))
 
     @property
     def total_kanibal(self) -> int:
@@ -224,6 +277,14 @@ class HasilSimulasi:
             for k in KATEGORI:
                 data[k].append(int(h["detail_kategori"].get(k, {}).get("jumlah", 0)))
         return hari, data
+
+    def deret_total_hidup(self) -> tuple[list[int], list[int]]:
+        hari = [0] if self.populasi_awal else []
+        total = [self.populasi_awal] if self.populasi_awal else []
+        for item in self.riwayat:
+            hari.append(int(item["hari"]))
+            total.append(int(item["total_populasi_kolam"]) + int(item.get("total_tersortir", 0)))
+        return hari, total
 
     @classmethod
     def dari_payload(cls, payload: dict[str, Any], path: Path | None = None) -> "HasilSimulasi":
@@ -285,14 +346,14 @@ class SesiSimulasi:
             return 0.0
         terbesar = max(aktif, key=lambda x: x.ukuran_rata2)
         terkecil = min(aktif, key=lambda x: x.ukuran_rata2)
-        selisih = terbesar.ukuran_rata2 - terkecil.ukuran_rata2
-        if terbesar is terkecil or selisih <= 0.5:
+        rasio = terbesar.ukuran_rata2 / max(0.1, terkecil.ukuran_rata2)
+        if terbesar is terkecil or rasio < e.AMBANG_RASIO_KANIBAL:
             return 0.0
         pakan = e.strategi.evaluasi_kecukupan_pakan(e.populasi, max(1, self.hari + 1))
-        return ((selisih / max(1.0, terkecil.ukuran_rata2))
-                * terkecil.hitung_kerentanan_kanibal()
-                * max(0.5, e.kolam.kepadatan_saat_ini)
-                * (1.0 if pakan else 1.8)
+        return ((rasio - e.AMBANG_RASIO_KANIBAL + 0.15)
+                * terbesar.hitung_kerentanan_kanibal()
+                * max(0.5, min(2.5, e.kolam.kepadatan_saat_ini))
+                * (1.0 if pakan else 2.5)
                 * max(0.1, e.kolam.hitung_faktor_lingkungan())
                 * e.sensitivitas_kanibal)
 

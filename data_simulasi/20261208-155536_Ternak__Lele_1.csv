@@ -1,31 +1,31 @@
-hari,total_populasi,kepadatan,pakan_cukup,korban_kanibal,survival_rate,catatan_strategi
-1,497,0.497,True,3,99.4,Pemantauan rutin (bukan jadwal sortir).
-2,494,0.494,True,3,98.8,Pemantauan rutin (bukan jadwal sortir).
-3,491,0.491,True,3,98.2,Pemantauan rutin (bukan jadwal sortir).
-4,488,0.488,True,3,97.6,Pemantauan rutin (bukan jadwal sortir).
-5,485,0.485,True,3,97.0,Pemantauan rutin (bukan jadwal sortir).
-6,482,0.482,True,3,96.4,Pemantauan rutin (bukan jadwal sortir).
-7,481,0.481,True,1,96.2,Sortir dijalankan (selisih awal 7.90 > ambang 3.00).
-8,480,0.48,True,1,96.0,Pemantauan rutin (bukan jadwal sortir).
-9,478,0.478,True,2,95.6,Pemantauan rutin (bukan jadwal sortir).
-10,476,0.476,True,2,95.2,Pemantauan rutin (bukan jadwal sortir).
-11,474,0.474,True,2,94.8,Pemantauan rutin (bukan jadwal sortir).
-12,472,0.472,True,2,94.4,Pemantauan rutin (bukan jadwal sortir).
-13,470,0.47,True,2,94.0,Pemantauan rutin (bukan jadwal sortir).
-14,469,0.469,True,1,93.8,Sortir dijalankan (selisih awal 8.50 > ambang 3.00).
-15,468,0.468,True,1,93.6,Pemantauan rutin (bukan jadwal sortir).
-16,467,0.467,True,1,93.4,Pemantauan rutin (bukan jadwal sortir).
-17,466,0.466,True,1,93.2,Pemantauan rutin (bukan jadwal sortir).
-18,465,0.465,True,1,93.0,Pemantauan rutin (bukan jadwal sortir).
-19,464,0.464,True,1,92.8,Pemantauan rutin (bukan jadwal sortir).
-20,463,0.463,True,1,92.6,Pemantauan rutin (bukan jadwal sortir).
-21,462,0.462,True,1,92.4,Sortir dijalankan (selisih awal 8.80 > ambang 3.00).
-22,461,0.461,True,1,92.2,Pemantauan rutin (bukan jadwal sortir).
-23,460,0.46,True,1,92.0,Pemantauan rutin (bukan jadwal sortir).
-24,459,0.459,True,1,91.8,Pemantauan rutin (bukan jadwal sortir).
-25,458,0.458,True,1,91.6,Pemantauan rutin (bukan jadwal sortir).
-26,457,0.457,True,1,91.4,Pemantauan rutin (bukan jadwal sortir).
-27,456,0.456,True,1,91.2,Pemantauan rutin (bukan jadwal sortir).
-28,456,0.456,True,0,91.2,Sortir dijalankan (selisih awal 8.95 > ambang 3.00).
-29,456,0.456,True,0,91.2,Pemantauan rutin (bukan jadwal sortir).
-30,456,0.456,True,0,91.2,Pemantauan rutin (bukan jadwal sortir).
+hari,total_populasi_kolam,total_tersortir,total_populasi_hidup,kepadatan_rasio,kepadatan_ekor_m2,pakan_cukup,pakan_harian_g,korban_kanibal,survival_rate,catatan_strategi,LeleBongsor_jumlah,LeleBongsor_ukuran_rata2_cm,LeleBongsor_bobot_rata2_g,LeleNormal_jumlah,LeleNormal_ukuran_rata2_cm,LeleNormal_bobot_rata2_g,LeleKuntet_jumlah,LeleKuntet_ukuran_rata2_cm,LeleKuntet_bobot_rata2_g
+1,497,0,497,0.497,50.0,True,65.23,3,99.4,Pemantauan rutin (bukan jadwal sortir).,100,9.0,7.29,275,6.75,3.08,122,4.35,0.82
+2,494,0,494,0.494,49.7,True,92.13,3,98.8,Pemantauan rutin (bukan jadwal sortir).,100,10.0,10.0,275,7.5,4.22,119,4.7,1.04
+3,491,0,491,0.491,49.4,True,125.6,3,98.2,Pemantauan rutin (bukan jadwal sortir).,100,11.0,13.31,275,8.25,5.62,116,5.05,1.29
+4,488,0,488,0.488,49.1,True,166.35,3,97.6,Pemantauan rutin (bukan jadwal sortir).,100,12.0,17.28,275,9.0,7.29,113,5.4,1.57
+5,485,0,485,0.485,48.8,True,215.09,3,97.0,Pemantauan rutin (bukan jadwal sortir).,100,13.0,21.97,275,9.75,9.27,110,5.75,1.9
+6,482,0,482,0.482,48.5,True,272.52,3,96.4,Pemantauan rutin (bukan jadwal sortir).,100,14.0,27.44,275,10.5,11.58,107,6.1,2.27
+7,481,0,481,0.481,48.2,True,339.37,1,96.2,Sortir dijalankan (selisih awal 7.90 > ambang 3.00).,100,13.1,22.48,275,11.1,13.68,106,8.5,6.14
+8,480,0,480,0.48,48.1,True,366.3,1,96.0,Pemantauan rutin (bukan jadwal sortir).,100,14.1,28.03,275,11.85,16.64,105,8.85,6.93
+9,478,0,478,0.478,48.0,True,445.89,2,95.6,Pemantauan rutin (bukan jadwal sortir).,100,15.1,34.43,275,12.6,20.0,103,9.2,7.79
+10,476,0,476,0.476,47.8,True,536.03,2,95.2,Pemantauan rutin (bukan jadwal sortir).,100,16.1,41.73,275,13.35,23.79,101,9.55,8.71
+11,474,0,474,0.474,47.6,True,637.78,2,94.8,Pemantauan rutin (bukan jadwal sortir).,100,17.1,50.0,275,14.1,28.03,99,9.9,9.7
+12,472,0,472,0.472,47.4,True,751.83,2,94.4,Pemantauan rutin (bukan jadwal sortir).,100,18.1,59.3,275,14.85,32.75,97,10.25,10.77
+13,470,0,470,0.47,47.2,True,878.9,2,94.0,Pemantauan rutin (bukan jadwal sortir).,100,19.1,69.68,275,15.6,37.96,95,10.6,11.91
+14,469,0,469,0.469,47.0,True,1019.67,1,93.8,Sortir dijalankan (selisih awal 8.50 > ambang 3.00).,100,18.1,59.3,275,16.1,41.73,94,13.2,23.0
+15,468,0,468,0.468,46.9,True,1076.25,1,93.6,Pemantauan rutin (bukan jadwal sortir).,100,19.1,69.68,275,16.85,47.84,93,13.55,24.88
+16,467,0,467,0.467,46.8,True,1234.08,1,93.4,Pemantauan rutin (bukan jadwal sortir).,100,20.1,81.21,275,17.6,54.52,92,13.9,26.86
+17,466,0,466,0.466,46.7,True,1407.11,1,93.2,Pemantauan rutin (bukan jadwal sortir).,100,21.1,93.94,275,18.35,61.79,91,14.25,28.94
+18,465,0,465,0.465,46.6,True,1596.05,1,93.0,Pemantauan rutin (bukan jadwal sortir).,100,22.1,107.94,275,19.1,69.68,90,14.6,31.12
+19,464,0,464,0.464,46.5,True,1801.6,1,92.8,Pemantauan rutin (bukan jadwal sortir).,100,23.1,123.26,275,19.85,78.21,89,14.95,33.41
+20,463,0,463,0.463,46.4,True,2024.49,1,92.6,Pemantauan rutin (bukan jadwal sortir).,100,24.1,139.98,275,20.6,87.42,88,15.3,35.82
+21,462,0,462,0.462,46.3,True,2265.41,1,92.4,Sortir dijalankan (selisih awal 8.80 > ambang 3.00).,100,23.05,122.47,275,21.05,93.27,87,18.0,58.32
+22,461,0,461,0.461,46.2,True,2363.38,1,92.2,Pemantauan rutin (bukan jadwal sortir).,100,24.05,139.11,275,21.8,103.6,86,18.35,61.79
+23,460,0,460,0.46,46.1,True,2624.33,1,92.0,Pemantauan rutin (bukan jadwal sortir).,100,25.05,157.19,275,22.55,114.67,85,18.7,65.39
+24,459,0,459,0.459,46.0,True,2904.59,1,91.8,Pemantauan rutin (bukan jadwal sortir).,100,26.05,176.78,275,23.3,126.49,84,19.05,69.13
+25,458,0,458,0.458,45.9,True,3204.87,1,91.6,Pemantauan rutin (bukan jadwal sortir).,100,27.05,197.93,275,24.05,139.11,83,19.4,73.01
+26,457,0,457,0.457,45.8,True,3525.87,1,91.4,Pemantauan rutin (bukan jadwal sortir).,100,28.05,220.7,275,24.8,152.53,82,19.75,77.04
+27,456,0,456,0.456,45.7,True,3868.29,1,91.2,Pemantauan rutin (bukan jadwal sortir).,100,29.05,245.15,275,25.55,166.79,81,20.1,81.21
+28,456,0,456,0.456,45.6,True,4232.83,0,91.2,Sortir dijalankan (selisih awal 8.95 > ambang 3.00).,100,27.98,219.05,275,25.98,175.35,81,22.85,119.3
+29,456,0,456,0.456,45.6,True,4388.52,0,91.2,Pemantauan rutin (bukan jadwal sortir).,100,28.98,243.39,275,26.73,190.98,81,23.2,124.87
+30,456,0,456,0.456,45.6,True,4783.56,0,91.2,Pemantauan rutin (bukan jadwal sortir).,100,29.98,269.46,275,27.48,207.52,81,23.55,130.61

@@ -51,18 +51,50 @@ class SimulasiRepository:
         nama_aman = self._bersihkan_nama_berkas(nama_berkas)
         target = self.folder_data / f"{nama_aman}.csv"
 
+        kategori = ("LeleBongsor", "LeleNormal", "LeleKuntet")
         kolom = [
             "hari",
-            "total_populasi",
-            "kepadatan",
+            "total_populasi_kolam",
+            "total_tersortir",
+            "total_populasi_hidup",
+            "kepadatan_rasio",
+            "kepadatan_ekor_m2",
             "pakan_cukup",
+            "pakan_harian_g",
             "korban_kanibal",
             "survival_rate",
             "catatan_strategi",
         ]
+        for nama in kategori:
+            kolom.extend((
+                f"{nama}_jumlah",
+                f"{nama}_ukuran_rata2_cm",
+                f"{nama}_bobot_rata2_g",
+            ))
         with target.open("w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=kolom, extrasaction="ignore")
             writer.writeheader()
-            writer.writerows(riwayat_harian)
+            for hari in riwayat_harian:
+                tersortir = int(hari["total_tersortir"])
+                baris = {
+                    "hari": hari["hari"],
+                    "total_populasi_kolam": hari["total_populasi_kolam"],
+                    "total_tersortir": tersortir,
+                    "total_populasi_hidup": int(hari["total_populasi_kolam"]) + tersortir,
+                    "kepadatan_rasio": hari["kepadatan_rasio"],
+                    "kepadatan_ekor_m2": hari["kepadatan_ekor_m2"],
+                    "pakan_cukup": hari["pakan_cukup"],
+                    "pakan_harian_g": hari["pakan_harian_g"],
+                    "korban_kanibal": hari["korban_kanibal"],
+                    "survival_rate": hari["survival_rate"],
+                    "catatan_strategi": hari["catatan_strategi"],
+                }
+                detail = hari["detail_kategori"]
+                for nama in kategori:
+                    ikan = detail.get(nama, {})
+                    baris[f"{nama}_jumlah"] = ikan.get("jumlah", 0)
+                    baris[f"{nama}_ukuran_rata2_cm"] = ikan.get("ukuran_rata2_cm", "")
+                    baris[f"{nama}_bobot_rata2_g"] = ikan.get("bobot_rata2_g", "")
+                writer.writerow(baris)
 
         return target

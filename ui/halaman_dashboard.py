@@ -117,12 +117,14 @@ class HalamanDashboard(Halaman):
         akhir = h.jumlah_akhir_kategori()
         awal = h.jumlah_awal_kategori() or {}
         det = h.riwayat[-1]["detail_kategori"] if h.riwayat else {}
-        ukuran = {k: det.get(k, {}).get("ukuran_rata2", 1.0) for k in KATEGORI}
+        ukuran = {k: det.get(k, {}).get("ukuran_rata2_cm", 1.0) for k in KATEGORI}
         ukuran_awal = h.ringkasan.get("ukuran_awal_kategori") or ukuran
         self.kolam.atur_kolam(jenis if jenis in ("Terpal", "Beton", "Tanah") else "Terpal")
         self.kolam.mulai_sesi(akhir, ukuran, ukuran_awal)
         self.keterangan_kolam.configure(text=f"Kolam pada akhir simulasi «{h.nama}»")
-        self.stat_total.set(f"{h.populasi_akhir} ekor", f"dari {h.populasi_awal} ekor di awal")
+        self.stat_total.set(
+            f"{h.total_populasi_hidup} ekor",
+            f"total hidup; {h.populasi_akhir_kolam} ekor di kolam")
         for k in KATEGORI:
             sub = f"dari {awal[k]} ekor" if k in awal else ""
             self.stat_kat[k].set(f"{akhir[k]} ekor", sub)
@@ -141,8 +143,10 @@ class HalamanDashboard(Halaman):
                  290).pack(fill="x", pady=(0, 6))
         baris = [
             ("Durasi", f"{h.ringkasan.get('hari_terjalankan', len(h.riwayat))} hari"),
-            ("Populasi", f"{h.populasi_awal} → {h.populasi_akhir} ekor"),
+            ("Populasi hidup", f"{h.total_populasi_hidup} ekor"),
+            ("Di kolam / tersortir", f"{h.populasi_akhir_kolam} / {h.populasi_tersortir} ekor"),
             ("Dimangsa", f"{h.total_kanibal} ekor"),
+            ("FCR / total pakan", f"{h.fcr:.2f} / {h.total_pakan_kg:.3f} kg"),
             ("Waktu", h.dibuat_pada.replace("T", " ")[:16]),
         ]
         for nama, nilai in baris:

@@ -9,6 +9,7 @@ Rujukan:
   vs ~2.5% biomassa/hari (defisit).
 """
 
+import math
 from abc import ABC, abstractmethod
 
 from models.exceptions import InputTidakValidError
@@ -68,7 +69,7 @@ class StrategiSortirRutin(StrategiBudidaya):
         super().__init__(f"Sortir Rutin (Setiap {interval_hari} Hari)")
         if interval_hari < 1:
             raise InputTidakValidError("Interval sortir minimal 1 hari.", field="interval_hari")
-        if ambang_rasio_ukuran <= 1.0:
+        if not math.isfinite(ambang_rasio_ukuran) or ambang_rasio_ukuran <= 1.0:
             raise InputTidakValidError(
                 "Ambang rasio ukuran sortir harus lebih dari 1.0 (rujukan kritis: 1.40).",
                 field="ambang_rasio_ukuran",

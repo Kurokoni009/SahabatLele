@@ -7,6 +7,7 @@ Rujukan:
   perbedaan karakteristik kolam terpal, beton, dan tanah.
 """
 
+import math
 from abc import ABC, abstractmethod
 
 from models.exceptions import InputTidakValidError
@@ -24,9 +25,9 @@ class Kolam(ABC):
     ) -> None:
         if kapasitas_maks <= 0:
             raise InputTidakValidError("Kapasitas maksimal kolam harus lebih dari 0.", field="kapasitas_maks")
-        if luas_m2 <= 0:
+        if not math.isfinite(luas_m2) or luas_m2 <= 0:
             raise InputTidakValidError("Luas kolam (m2) harus lebih dari 0.", field="luas_m2")
-        if kepadatan_saat_ini < 0:
+        if not math.isfinite(kepadatan_saat_ini) or kepadatan_saat_ini < 0:
             raise InputTidakValidError("Kepadatan kolam tidak boleh negatif.", field="kepadatan_saat_ini")
 
         self._jenis_kolam = jenis_kolam
@@ -52,21 +53,23 @@ class Kolam(ABC):
 
     @kepadatan_saat_ini.setter
     def kepadatan_saat_ini(self, nilai: float) -> None:
-        if nilai < 0:
+        if not math.isfinite(nilai) or nilai < 0:
             raise InputTidakValidError("Kepadatan kolam tidak boleh negatif.", field="kepadatan_saat_ini")
         self._kepadatan_saat_ini = float(nilai)
 
     def perbarui_kepadatan(self, total_populasi: int) -> float:
         """Menghitung rasio total_populasi / kapasitas_maks (diizinkan > 1.0 sesuai skenario)."""
         if total_populasi < 0:
-            raise InputTidakValidError("Total populasi tidak boleh negatif.", field="total_populasi")
+            raise InputTidakValidError(
+                "Total populasi tidak boleh negatif.", field="total_populasi_kolam")
         self._kepadatan_saat_ini = total_populasi / self._kapasitas_maks
         return self._kepadatan_saat_ini
 
     def hitung_kepadatan_per_m2(self, total_populasi: int) -> float:
         """Menghitung padat tebar aktual dalam satuan ekor/m2."""
         if total_populasi < 0:
-            raise InputTidakValidError("Total populasi tidak boleh negatif.", field="total_populasi")
+            raise InputTidakValidError(
+                "Total populasi tidak boleh negatif.", field="total_populasi_kolam")
         return total_populasi / self._luas_m2
 
     @abstractmethod

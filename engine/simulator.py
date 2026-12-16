@@ -7,6 +7,8 @@ Rujukan utama:
 - Rumus FCR (OOP_Laporan / PakanPabrik.com): FCR = F / (Wt + D - W0).
 """
 
+import math
+
 from models.exceptions import InputTidakValidError
 from models.kolam import Kolam
 from models.lele import Lele
@@ -35,7 +37,7 @@ class SimulatorEngine:
                 field="populasi",
             )
 
-        if sensitivitas_kanibal < 0:
+        if not math.isfinite(sensitivitas_kanibal) or sensitivitas_kanibal < 0:
             raise InputTidakValidError(
                 "Sensitivitas kanibalisme tidak boleh negatif.",
                 field="sensitivitas_kanibal",
