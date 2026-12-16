@@ -46,7 +46,11 @@ class SimulatorEngine:
         self.kolam.perbarui_kepadatan(self.populasi_awal)
 
     def _hitung_kanibalisme_harian(self, pakan_cukup: bool, faktor_lingkungan: float) -> int:
-        """Menghitung mortalitas kanibalisme harian berdasarkan kesenjangan ukuran & pakan."""
+        """Menghitung estimasi mortalitas kanibalisme harian (parameter kalibrasi simulasi).
+
+        Konsep pemicu kanibalisme mengacu pada disparitas ukuran & grading (Mwangi et al., 2020)
+        serta perilaku agresif/pakan pada benih Clarias gariepinus (Solomon & Okomoda, 2012).
+        """
         aktif = [ikan for ikan in self.populasi if ikan.jumlah > 0]
         if len(aktif) < 2:
             return 0
@@ -60,19 +64,22 @@ class SimulatorEngine:
         if selisih_ukuran <= 0.5:
             return 0
 
-        # Defisit pakan memperbesar pengali risiko kanibalisme (Hecht & Appelbaum; Baras & Jobling)
+        # Faktor pengali di bawah adalah kalibrasi simulasi, bukan konstanta eksperimen langsung
         pengali_pakan = 1.0 if pakan_cukup else 1.8
         tekanan_kepadatan = max(0.5, self.kolam.kepadatan_saat_ini)
+        lingkungan_efektif = max(0.1, faktor_lingkungan)
+        rasio_ukuran = selisih_ukuran / max(1.0, terkecil.ukuran_rata2)
+
         skor_kanibal = (
-            (selisih_ukuran / max(1.0, terkecil.ukuran_rata2))
-            * terkecil.hitung_kerentanan_kanibal()
+            rasio_ukuran
+            * terbesar.hitung_kerentanan_kanibal()
             * tekanan_kepadatan
             * pengali_pakan
-            * max(0.1, faktor_lingkungan)
+            * lingkungan_efektif
             * self.sensitivitas_kanibal
         )
 
-        korban = int(round(terkecil.jumlah * min(0.5, skor_kanibal)))
+        korban = int(round(terkecil.jumlah * min(0.5, max(0.0, skor_kanibal))))
         if korban <= 0 and skor_kanibal >= 0.08 and terkecil.jumlah > 1:
             korban = 1
 

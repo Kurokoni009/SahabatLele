@@ -41,35 +41,42 @@ class Lele(ABC):
 
 
 class LeleBongsor(Lele):
-    """Kelompok tumbuh cepat (shooters/jumpers) yang memicu dominasi ukuran jika tak disortir."""
+    """Kelompok tumbuh cepat (shooters) yang memicu dominasi ukuran jika tidak disortir.
+
+    Rujukan konsep disparitas ukuran/kanibalisme: Mwangi et al. (2020).
+    Angka laju & bobot di bawah merupakan parameter kalibrasi simulasi (satuan: cm/hari).
+    """
 
     def __init__(self, jumlah: int, ukuran_rata2: float) -> None:
         super().__init__("LeleBongsor", jumlah, ukuran_rata2)
 
     def tumbuh(self, pakan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
-        if self._jumlah <= 0:
+        if self.jumlah <= 0:
             return
-        laju = 1.0 if pakan_cukup else 0.35
-        self.ukuran_rata2 += laju * max(0.1, faktor_lingkungan)
+        laju_dasar = 1.0 if pakan_cukup else 0.35
+        lingkungan_efektif = max(0.1, faktor_lingkungan)
+        self.ukuran_rata2 += laju_dasar * lingkungan_efektif
 
     def hitung_kerentanan_kanibal(self) -> float:
-        return 0.8 if self._jumlah > 0 else 0.0
+        """Bobot/kecenderungan kanibalisme kohort ini (parameter kalibrasi simulasi)."""
+        return 0.8 if self.jumlah > 0 else 0.0
 
 
 class LeleNormal(Lele):
-    """Kelompok ukuran utama kohort budidaya."""
+    """Kelompok ukuran utama kohort budidaya (parameter kalibrasi simulasi)."""
 
     def __init__(self, jumlah: int, ukuran_rata2: float) -> None:
         super().__init__("LeleNormal", jumlah, ukuran_rata2)
 
     def tumbuh(self, pakan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
-        if self._jumlah <= 0:
+        if self.jumlah <= 0:
             return
-        laju = 0.75 if pakan_cukup else 0.25
-        self.ukuran_rata2 += laju * max(0.1, faktor_lingkungan)
+        laju_dasar = 0.75 if pakan_cukup else 0.25
+        lingkungan_efektif = max(0.1, faktor_lingkungan)
+        self.ukuran_rata2 += laju_dasar * lingkungan_efektif
 
     def hitung_kerentanan_kanibal(self) -> float:
-        return 0.4 if self._jumlah > 0 else 0.0
+        return 0.4 if self.jumlah > 0 else 0.0
 
 
 class LeleKuntet(Lele):
@@ -79,10 +86,11 @@ class LeleKuntet(Lele):
         super().__init__("LeleKuntet", jumlah, ukuran_rata2)
 
     def tumbuh(self, pakan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
-        if self._jumlah <= 0:
+        if self.jumlah <= 0:
             return
-        laju = 0.35 if pakan_cukup else 0.1
-        self.ukuran_rata2 += laju * max(0.1, faktor_lingkungan)
+        laju_dasar = 0.35 if pakan_cukup else 0.10
+        lingkungan_efektif = max(0.1, faktor_lingkungan)
+        self.ukuran_rata2 += laju_dasar * lingkungan_efektif
 
     def hitung_kerentanan_kanibal(self) -> float:
-        return 0.9 if self._jumlah > 0 else 0.0
+        return 0.1 if self.jumlah > 0 else 0.0

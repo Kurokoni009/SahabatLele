@@ -1,4 +1,11 @@
-"""Strategi pengelolaan pakan & penyortiran (grading) berbasis realitas budidaya & persepsi."""
+"""Strategi pengelolaan pakan & penyortiran (grading) untuk skenario simulasi.
+
+Catatan referensi & asumsi:
+- Konsep grading berkala untuk menekan kesenjangan ukuran/kanibalisme mengacu secara umum
+  pada studi grading Clarias gariepinus (misalnya Mwangi et al., 2020), namun interval,
+  ambang ukuran, formula perataan ukuran, dan transisi pakan merupakan parameter asumsi
+  simulasi, bukan nilai empiris langsung dari paper.
+"""
 
 from abc import ABC, abstractmethod
 
@@ -24,7 +31,7 @@ class StrategiBudidaya(ABC):
 
 
 class StrategiTanpaIntervensi(StrategiBudidaya):
-    """Tanpa grading rutin: heterogenitas ukuran dibiarkan berkembang sesuai pakan."""
+    """Skenario tanpa grading rutin: kesenjangan ukuran berkembang sesuai pakan & model."""
 
     def __init__(self, pakan_cukup: bool = True) -> None:
         super().__init__("Tanpa Intervensi / Alami")
@@ -38,7 +45,7 @@ class StrategiTanpaIntervensi(StrategiBudidaya):
 
 
 class StrategiSortirRutin(StrategiBudidaya):
-    """Grading berkala untuk menekan selisih ukuran dan risiko kanibalisme antar-kelompok."""
+    """Skenario grading berkala untuk menekan selisih ukuran antar-kelompok aktif."""
 
     def __init__(
         self,
@@ -62,6 +69,8 @@ class StrategiSortirRutin(StrategiBudidaya):
         return self.pakan_cukup
 
     def terapkan_strategi(self, populasi: list[Lele], hari_ke: int) -> str:
+        if hari_ke < 1:
+            raise InputTidakValidError("Nomor hari simulasi minimal 1.", field="hari_ke")
         if hari_ke % self.interval_hari != 0:
             return "Pemantauan rutin (bukan jadwal sortir)."
 
@@ -71,7 +80,7 @@ class StrategiSortirRutin(StrategiBudidaya):
 
         selisih = max(ikan.ukuran_rata2 for ikan in aktif) - min(ikan.ukuran_rata2 for ikan in aktif)
         if selisih >= self.ambang_selisih_ukuran:
-            # Menekan kesenjangan ukuran rata-rata antar-kelompok saat penyortiran dilakukan
+            # Parameter asumsi: menarik ukuran rata-rata tiap kohort aktif separuh menuju rata-rata kelompok
             rata2_gabungan = sum(ikan.ukuran_rata2 for ikan in aktif) / len(aktif)
             for ikan in aktif:
                 ikan.ukuran_rata2 = (ikan.ukuran_rata2 + rata2_gabungan) / 2.0
@@ -81,7 +90,7 @@ class StrategiSortirRutin(StrategiBudidaya):
 
 
 class StrategiPakanBertahap(StrategiBudidaya):
-    """Mengatur transisi kecukupan pakan dari fase awal ke fase berikutnya."""
+    """Skenario transisi kecukupan pakan dari fase awal ke fase berikutnya."""
 
     def __init__(self, hari_transisi: int = 10, pakan_awal_cukup: bool = False) -> None:
         super().__init__(f"Pakan Bertahap (Transisi Hari ke-{hari_transisi})")
@@ -91,6 +100,8 @@ class StrategiPakanBertahap(StrategiBudidaya):
         self.pakan_awal_cukup = bool(pakan_awal_cukup)
 
     def evaluasi_kecukupan_pakan(self, populasi: list[Lele], hari_ke: int) -> bool:
+        if hari_ke < 1:
+            raise InputTidakValidError("Nomor hari simulasi minimal 1.", field="hari_ke")
         return True if hari_ke >= self.hari_transisi else self.pakan_awal_cukup
 
     def terapkan_strategi(self, populasi: list[Lele], hari_ke: int) -> str:
