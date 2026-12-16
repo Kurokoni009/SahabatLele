@@ -257,7 +257,15 @@ class HalamanKonfigurasi(Halaman):
 
     def _standar(self) -> None:
         nama = self.v["nama"].get()
-        self._memuat(replace(KonfigurasiSimulasi(), nama_skenario=nama or "Skenario 1"))
+        if self._tertunda:
+            self.after_cancel(self._tertunda)
+            self._tertunda = None
+        self._membangun = True
+        try:
+            self._memuat(replace(KonfigurasiSimulasi(), nama_skenario=nama or "Skenario 1"))
+        finally:
+            self._membangun = False
+        self._pratinjau()
         self.app.notifikasi.tampil("Pengaturan dikembalikan ke nilai standar.", "info")
 
     def _jadwalkan(self) -> None:

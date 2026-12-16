@@ -43,9 +43,9 @@ class KonfigurasiSimulasi:
     jumlah_bibit: int = 600
     persen_bongsor: int = 20
     persen_kuntet: int = 25
-    ukuran_bongsor: float = 8.0
-    ukuran_normal: float = 6.0
-    ukuran_kuntet: float = 4.0
+    ukuran_bongsor: float = 6.5
+    ukuran_normal: float = 5.5
+    ukuran_kuntet: float = 4.8
     porsi_pakan_persen: float = 4.0
     durasi_hari: int = 30
     strategi: str = "Sortir Rutin"

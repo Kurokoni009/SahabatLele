@@ -14,6 +14,10 @@ from ui.controller import KonfigurasiSimulasi, bangun_engine, validasi
 class ContractSyncTests(unittest.TestCase):
     def test_controller_defaults_and_pond_area(self):
         cfg = KonfigurasiSimulasi()
+        self.assertEqual(cfg.ukuran_bongsor, 6.5)
+        self.assertEqual(cfg.ukuran_normal, 5.5)
+        self.assertEqual(cfg.ukuran_kuntet, 4.8)
+        self.assertLess(cfg.ukuran_bongsor / cfg.ukuran_kuntet, 1.40)
         self.assertEqual(cfg.interval_sortir, 14)
         self.assertEqual(cfg.ambang_rasio_ukuran, 1.40)
         self.assertEqual(cfg.sensitivitas, 0.04)
@@ -29,7 +33,7 @@ class ContractSyncTests(unittest.TestCase):
             jumlah_bibit=60,
             luas_m2=1.0,
             interval_sortir=1,
-            durasi_hari=2,
+            durasi_hari=4,
         )
         engine = bangun_engine(cfg)
         history = engine.jalankan_simulasi(cfg.durasi_hari)

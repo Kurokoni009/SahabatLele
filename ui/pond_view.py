@@ -78,7 +78,7 @@ class PondView(tk.Canvas):
     def _jumlah_ikon(self, jumlah: int) -> int:
         return 0 if jumlah <= 0 else max(1, int(round(jumlah / self.k)))
 
-    _UKURAN_ACUAN = {"LeleBongsor": 8.0, "LeleNormal": 6.0, "LeleKuntet": 4.0}
+    _UKURAN_ACUAN = {"LeleBongsor": 6.5, "LeleNormal": 5.5, "LeleKuntet": 4.8}
 
     @classmethod
     def _faktor_ukuran(cls, kat: str, u: float, u0: float) -> float:
