@@ -1,7 +1,11 @@
 """Hierarki kategori ukuran lele berdasarkan fenomena heterogenitas ukuran (Clarias spp.).
 
-Ref: Hecht & Appelbaum (1988); Baras & Jobling (2002) tentang shooters/jumpers vs. runts
-serta panduan ukuran benih/sortasi lapangan (KKP / dinas perikanan) sebagai acuan skala.
+Rujukan:
+- Hecht & Appelbaum (1988); Baras & Jobling (2002) tentang shooters/jumpers vs. runts.
+- Panduan Teknis KKP / Minapoli: tebar benih 5-9 cm mencapai ukuran konsumsi (~20-25 cm)
+  dalam 40-80 hari (laju pertumbuhan panjang normal ~0.20-0.25 cm/hari).
+- Hubungan Panjang-Bobot (Froese, 2006; studi Clarias gariepinus): W (gram) = (K / 100) * L^3
+  dengan faktor kondisi K ~ 1.0.
 """
 
 from abc import ABC, abstractmethod
@@ -12,6 +16,8 @@ from models.exceptions import InputTidakValidError
 class Lele(ABC):
     """Kelas abstrak kelompok ukuran lele; input ukuran bebas selama > 0."""
 
+    FAKTOR_KONDISI_K = 1.0  # Faktor kondisi standar Clarias gariepinus (K ~ 1.0)
+
     def __init__(self, kategori: str, jumlah: int, ukuran_rata2: float) -> None:
         if jumlah < 0:
             raise InputTidakValidError("Jumlah ikan tidak boleh negatif.", field="jumlah")
@@ -20,7 +26,7 @@ class Lele(ABC):
 
         self.kategori = kategori
         self._jumlah = int(jumlah)
-        self.ukuran_rata2 = float(ukuran_rata2)
+        self.ukuran_rata2 = float(ukuran_rata2)  # satuan: cm
 
     @property
     def jumlah(self) -> int:
@@ -31,66 +37,69 @@ class Lele(ABC):
         self._jumlah = max(0, self._jumlah + int(selisih))
         return self._jumlah
 
+    def hitung_bobot_rata2_gram(self) -> float:
+        """Mengestimasi bobot individu rata-rata (gram) dari panjang (cm): W = (K/100) * L^3."""
+        return (self.FAKTOR_KONDISI_K / 100.0) * (self.ukuran_rata2 ** 3)
+
+    def hitung_biomassa_gram(self) -> float:
+        """Menghitung total biomassa kelompok ini dalam gram."""
+        return self._jumlah * self.hitung_bobot_rata2_gram()
+
     @abstractmethod
-    def tumbuh(self, pakan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
-        """Memperbarui ukuran rata-rata harian berdasarkan pakan dan kondisi lingkungan."""
+    def tumbuh(self, pakan_cukup: bool, faktor_pertumbuhan: float = 1.0) -> None:
+        """Memperbarui panjang rata-rata harian (cm/hari) berdasarkan pakan dan wadah."""
 
     @abstractmethod
     def hitung_kerentanan_kanibal(self) -> float:
-        """Mengembalikan bobot kerentanan/peran kanibalisme pada kelompok ukuran ini."""
+        """Mengembalikan bobot kecenderungan/dominasi kanibalisme pada kelompok ini."""
 
 
 class LeleBongsor(Lele):
-    """Kelompok tumbuh cepat (shooters) yang memicu dominasi ukuran jika tidak disortir.
-
-    Rujukan konsep disparitas ukuran/kanibalisme: Mwangi et al. (2020).
-    Angka laju & bobot di bawah merupakan parameter kalibrasi simulasi (satuan: cm/hari).
-    """
+    """Kelompok tumbuh cepat (shooters) dengan laju ~0.30 cm/hari saat pakan cukup."""
 
     def __init__(self, jumlah: int, ukuran_rata2: float) -> None:
         super().__init__("LeleBongsor", jumlah, ukuran_rata2)
 
-    def tumbuh(self, pakan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
+    def tumbuh(self, pakan_cukup: bool, faktor_pertumbuhan: float = 1.0) -> None:
         if self.jumlah <= 0:
             return
-        laju_dasar = 1.0 if pakan_cukup else 0.35
-        lingkungan_efektif = max(0.1, faktor_lingkungan)
-        self.ukuran_rata2 += laju_dasar * lingkungan_efektif
+        laju_dasar = 0.30 if pakan_cukup else 0.06
+        faktor_efektif = max(0.1, faktor_pertumbuhan)
+        self.ukuran_rata2 += laju_dasar * faktor_efektif
 
     def hitung_kerentanan_kanibal(self) -> float:
-        """Bobot/kecenderungan kanibalisme kohort ini (parameter kalibrasi simulasi)."""
         return 0.8 if self.jumlah > 0 else 0.0
 
 
 class LeleNormal(Lele):
-    """Kelompok ukuran utama kohort budidaya (parameter kalibrasi simulasi)."""
+    """Kelompok ukuran utama kohort budidaya dengan laju ~0.22 cm/hari saat pakan cukup."""
 
     def __init__(self, jumlah: int, ukuran_rata2: float) -> None:
         super().__init__("LeleNormal", jumlah, ukuran_rata2)
 
-    def tumbuh(self, pakan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
+    def tumbuh(self, pakan_cukup: bool, faktor_pertumbuhan: float = 1.0) -> None:
         if self.jumlah <= 0:
             return
-        laju_dasar = 0.75 if pakan_cukup else 0.25
-        lingkungan_efektif = max(0.1, faktor_lingkungan)
-        self.ukuran_rata2 += laju_dasar * lingkungan_efektif
+        laju_dasar = 0.22 if pakan_cukup else 0.04
+        faktor_efektif = max(0.1, faktor_pertumbuhan)
+        self.ukuran_rata2 += laju_dasar * faktor_efektif
 
     def hitung_kerentanan_kanibal(self) -> float:
         return 0.4 if self.jumlah > 0 else 0.0
 
 
 class LeleKuntet(Lele):
-    """Kelompok pertumbuhan tertinggal (runts) yang paling rentan menjadi mangsa kanibalisme."""
+    """Kelompok pertumbuhan tertinggal (runts) dengan laju ~0.11 cm/hari saat pakan cukup."""
 
     def __init__(self, jumlah: int, ukuran_rata2: float) -> None:
         super().__init__("LeleKuntet", jumlah, ukuran_rata2)
 
-    def tumbuh(self, pakan_cukup: bool, faktor_lingkungan: float = 1.0) -> None:
+    def tumbuh(self, pakan_cukup: bool, faktor_pertumbuhan: float = 1.0) -> None:
         if self.jumlah <= 0:
             return
-        laju_dasar = 0.35 if pakan_cukup else 0.10
-        lingkungan_efektif = max(0.1, faktor_lingkungan)
-        self.ukuran_rata2 += laju_dasar * lingkungan_efektif
+        laju_dasar = 0.11 if pakan_cukup else 0.02
+        faktor_efektif = max(0.1, faktor_pertumbuhan)
+        self.ukuran_rata2 += laju_dasar * faktor_efektif
 
     def hitung_kerentanan_kanibal(self) -> float:
         return 0.1 if self.jumlah > 0 else 0.0

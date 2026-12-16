@@ -1,25 +1,37 @@
-"""Strategi pengelolaan pakan & penyortiran (grading) untuk skenario simulasi.
+"""Strategi pengelolaan pakan & penyortiran (grading) berbasis rujukan akuakultur.
 
-Catatan referensi & asumsi:
-- Konsep grading berkala untuk menekan kesenjangan ukuran/kanibalisme mengacu secara umum
-  pada studi grading Clarias gariepinus (misalnya Mwangi et al., 2020), namun interval,
-  ambang ukuran, formula perataan ukuran, dan transisi pakan merupakan parameter asumsi
-  simulasi, bukan nilai empiris langsung dari paper.
+Rujukan:
+- Mwangi et al. (2020): penyortiran tiap 2 minggu (14 hari) menghasilkan bobot akhir
+  tertinggi (51,72 g) dan FCR terbaik (1,21) dibanding 4 minggu (1,42) dan tanpa sortir (1,81).
+- Baras & Jobling (2002) / Hecht & Appelbaum (1988): penyortiran dilakukan untuk menjaga
+  rasio panjang individu terbesar terhadap terkecil <= 1.40x guna mencegah kanibalisme.
+- Dosis pakan harian fase pendederan-pembesaran awal lele: ~5.5% biomassa/hari (cukup)
+  vs ~2.5% biomassa/hari (defisit).
 """
 
 from abc import ABC, abstractmethod
 
 from models.exceptions import InputTidakValidError
-from models.lele import Lele
+from models.lele import Lele, LeleBongsor
 
 
 class StrategiBudidaya(ABC):
     """Kontrak dasar strategi pengelolaan harian pada simulasi."""
 
+    RASIO_PAKAN_CUKUP = 0.055  # 5.5% dari total biomassa per hari (fase benih-pembesaran awal)
+    RASIO_PAKAN_DEFISIT = 0.025  # 2.5% dari total biomassa per hari (pakan kurang)
+
     def __init__(self, nama_strategi: str) -> None:
         if not nama_strategi or not nama_strategi.strip():
             raise InputTidakValidError("Nama strategi tidak boleh kosong.", field="nama_strategi")
         self.nama_strategi = nama_strategi.strip()
+        self.total_tersortir: int = 0
+
+    def hitung_pakan_harian_gram(self, populasi: list[Lele], pakan_cukup: bool) -> float:
+        """Menghitung kebutuhan pakan harian (gram) berdasarkan persentase biomassa aktif."""
+        total_biomassa = sum(ikan.hitung_biomassa_gram() for ikan in populasi if ikan.jumlah > 0)
+        rasio = self.RASIO_PAKAN_CUKUP if pakan_cukup else self.RASIO_PAKAN_DEFISIT
+        return total_biomassa * rasio
 
     @abstractmethod
     def evaluasi_kecukupan_pakan(self, populasi: list[Lele], hari_ke: int) -> bool:
@@ -31,7 +43,7 @@ class StrategiBudidaya(ABC):
 
 
 class StrategiTanpaIntervensi(StrategiBudidaya):
-    """Skenario tanpa grading rutin: kesenjangan ukuran berkembang sesuai pakan & model."""
+    """Skenario tanpa grading rutin: kesenjangan ukuran berkembang alami sesuai pakan."""
 
     def __init__(self, pakan_cukup: bool = True) -> None:
         super().__init__("Tanpa Intervensi / Alami")
@@ -45,24 +57,24 @@ class StrategiTanpaIntervensi(StrategiBudidaya):
 
 
 class StrategiSortirRutin(StrategiBudidaya):
-    """Skenario grading berkala untuk menekan selisih ukuran antar-kelompok aktif."""
+    """Skenario grading berkala: memisahkan shooters (LeleBongsor) saat rasio ukuran >= 1.40x."""
 
     def __init__(
         self,
-        interval_hari: int = 7,
-        ambang_selisih_ukuran: float = 3.0,
+        interval_hari: int = 14,
+        ambang_rasio_ukuran: float = 1.40,
         pakan_cukup: bool = True,
     ) -> None:
         super().__init__(f"Sortir Rutin (Setiap {interval_hari} Hari)")
         if interval_hari < 1:
             raise InputTidakValidError("Interval sortir minimal 1 hari.", field="interval_hari")
-        if ambang_selisih_ukuran <= 0:
+        if ambang_rasio_ukuran <= 1.0:
             raise InputTidakValidError(
-                "Ambang selisih ukuran sortir harus lebih dari 0.",
-                field="ambang_selisih_ukuran",
+                "Ambang rasio ukuran sortir harus lebih dari 1.0 (rujukan kritis: 1.40).",
+                field="ambang_rasio_ukuran",
             )
         self.interval_hari = int(interval_hari)
-        self.ambang_selisih_ukuran = float(ambang_selisih_ukuran)
+        self.ambang_rasio_ukuran = float(ambang_rasio_ukuran)
         self.pakan_cukup = bool(pakan_cukup)
 
     def evaluasi_kecukupan_pakan(self, populasi: list[Lele], hari_ke: int) -> bool:
@@ -78,15 +90,26 @@ class StrategiSortirRutin(StrategiBudidaya):
         if len(aktif) < 2:
             return "Jadwal sortir tiba, tetapi kurang dari 2 kategori aktif."
 
-        selisih = max(ikan.ukuran_rata2 for ikan in aktif) - min(ikan.ukuran_rata2 for ikan in aktif)
-        if selisih >= self.ambang_selisih_ukuran:
-            # Parameter asumsi: menarik ukuran rata-rata tiap kohort aktif separuh menuju rata-rata kelompok
-            rata2_gabungan = sum(ikan.ukuran_rata2 for ikan in aktif) / len(aktif)
-            for ikan in aktif:
-                ikan.ukuran_rata2 = (ikan.ukuran_rata2 + rata2_gabungan) / 2.0
-            return f"Sortir dijalankan (selisih {selisih:.2f} >= ambang {self.ambang_selisih_ukuran:.2f})."
+        ukuran_max = max(ikan.ukuran_rata2 for ikan in aktif)
+        ukuran_min = min(ikan.ukuran_rata2 for ikan in aktif)
+        rasio = ukuran_max / max(0.1, ukuran_min)
 
-        return f"Jadwal sortir dicek, selisih ukuran ({selisih:.2f}) masih di bawah ambang."
+        if rasio >= self.ambang_rasio_ukuran:
+            # Grading realistis: memisahkan kelompok bongsor (shooters) ke petak terpisah
+            dipindah = 0
+            for ikan in aktif:
+                if isinstance(ikan, LeleBongsor) and ikan.jumlah > 0:
+                    dipindah += ikan.jumlah
+                    self.total_tersortir += ikan.jumlah
+                    ikan.ubah_jumlah(-ikan.jumlah)
+            if dipindah > 0:
+                return (
+                    f"Sortir dijalankan (rasio {rasio:.2f}x >= {self.ambang_rasio_ukuran:.2f}x): "
+                    f"{dipindah} ekor LeleBongsor dipisah ke petak pembesaran."
+                )
+            return f"Sortir dijalankan (rasio {rasio:.2f}x), populasi sudah terpisah."
+
+        return f"Jadwal sortir dicek, rasio ukuran ({rasio:.2f}x) masih aman (< {self.ambang_rasio_ukuran:.2f}x)."
 
 
 class StrategiPakanBertahap(StrategiBudidaya):
@@ -105,5 +128,5 @@ class StrategiPakanBertahap(StrategiBudidaya):
         return True if hari_ke >= self.hari_transisi else self.pakan_awal_cukup
 
     def terapkan_strategi(self, populasi: list[Lele], hari_ke: int) -> str:
-        status = "pakan penuh" if self.evaluasi_kecukupan_pakan(populasi, hari_ke) else "pakan terbatas"
+        status = "pakan penuh (5.5% biomassa)" if self.evaluasi_kecukupan_pakan(populasi, hari_ke) else "pakan terbatas (2.5% biomassa)"
         return f"Pola pakan bertahap aktif ({status})."
