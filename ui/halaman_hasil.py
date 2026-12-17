@@ -6,7 +6,7 @@ import customtkinter as ctk
 
 from models.exceptions import InputTidakValidError
 from ui import charts, theme
-from ui.controller import HasilSimulasi, KATEGORI, pesan_validasi
+from ui.controller import HasilSimulasi, KATEGORI
 from ui.halaman import Halaman
 from ui.widgets import GaugeSurvival, KartuStat, Tabel, chip, kartu, label, petunjuk, tombol
 
@@ -14,19 +14,25 @@ from ui.widgets import GaugeSurvival, KartuStat, Tabel, chip, kartu, label, petu
 def ringkasan_bahasa_awam(h: HasilSimulasi) -> str:
     awal, akhir = h.jumlah_awal_kategori(), h.jumlah_akhir_kategori()
     hari = h.ringkasan.get("hari_terjalankan", len(h.riwayat))
-    teks = (f"Dari {h.populasi_awal} bibit, {h.populasi_akhir_kolam} ekor tersisa di kolam dan "
-            f"{h.populasi_tersortir} ekor tersortir. Total ikan hidup {h.total_populasi_hidup} "
-            f"setelah {hari} hari (survival rate {h.survival:.1f}%). ")
+    teks = (f"Dari {h.populasi_awal} bibit, {h.populasi_akhir} ekor bertahan setelah {hari} hari "
+            f"(survival rate {h.survival:.1f}%). ")
+    if h.populasi_tersortir > 0:
+        teks += (f"Sebanyak {h.populasi_tersortir} ekor Lele Bongsor dipisah ke petak pembesaran "
+                 f"dan {h.populasi_akhir_kolam} ekor berada di kolam utama. ")
+    if h.fcr > 0:
+        teks += f"Total pakan {h.total_pakan_kg:.2f} kg dengan FCR {h.fcr:.2f}. "
     if h.total_kanibal == 0:
         return teks + "Tidak ada ikan yang dimangsa. Kondisi kolam aman."
     teks += f"Sebanyak {h.total_kanibal} ekor hilang akibat kanibalisme"
     if awal:
-        rugi = {k: awal.get(k, 0) - akhir.get(k, 0) for k in KATEGORI}
-        rugi["LeleBongsor"] = max(0, rugi["LeleBongsor"] - h.populasi_tersortir)
+        rugi = {
+            k: awal.get(k, 0) - akhir.get(k, 0) - (h.populasi_tersortir if k == "LeleBongsor" else 0)
+            for k in KATEGORI
+        }
         paling = max(rugi, key=rugi.get)
         if rugi[paling] > 0:
             teks += (f", paling banyak dari {theme.NAMA_KATEGORI[paling]} "
-                     f"({awal[paling]} → {akhir[paling]} ekor)")
+                     f"(berkurang {rugi[paling]} ekor)")
     teks += ". "
     hari_puncak = max(h.riwayat, key=lambda x: x["korban_kanibal"]) if h.riwayat else None
     if hari_puncak and hari_puncak["korban_kanibal"] > 0:
@@ -72,21 +78,14 @@ class HalamanHasil(Halaman):
         kanan = ctk.CTkFrame(atas, fg_color="transparent")
         kanan.grid(row=0, column=1, sticky="nsew")
         kanan.grid_columnconfigure((0, 1, 2, 3), weight=1, uniform="s")
-        self.statistik = [
-            KartuStat(kanan, "Populasi awal", warna=theme.BROWN),
-            KartuStat(kanan, "Di kolam", warna=theme.SAGE_DARK),
-            KartuStat(kanan, "Tersortir", warna=theme.WATER_DARK),
-            KartuStat(kanan, "Total hidup", warna=theme.SAGE),
-            KartuStat(kanan, "Hilang karena kanibalisme", warna=theme.DANGER),
-            KartuStat(kanan, "FCR", warna=theme.AMBER),
-            KartuStat(kanan, "Total pakan", warna=theme.BROWN),
-            KartuStat(kanan, "Luas kolam", warna=theme.WATER_DARK),
-        ]
-        for i, stat in enumerate(self.statistik):
-            stat.grid(row=i // 4, column=i % 4, sticky="nsew",
-                      padx=(0 if i % 4 == 0 else 6, 0), pady=(0, 6 if i < 4 else 0))
+        self.s_awal = KartuStat(kanan, "Populasi awal", warna=theme.BROWN)
+        self.s_akhir = KartuStat(kanan, "Total hidup akhir", warna=theme.SAGE_DARK)
+        self.s_hilang = KartuStat(kanan, "Korban kanibalisme", warna=theme.DANGER)
+        self.s_fcr = KartuStat(kanan, "FCR (Konversi Pakan)", warna=theme.WATER_DARK)
+        for i, s in enumerate((self.s_awal, self.s_akhir, self.s_hilang, self.s_fcr)):
+            s.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 6, 0))
         sm = kartu(kanan)
-        sm.grid(row=2, column=0, columnspan=4, sticky="nsew", pady=(8, 0))
+        sm.grid(row=1, column=0, columnspan=4, sticky="nsew", pady=(8, 0))
         label(sm, "Ringkasan", 13, True).pack(padx=16, pady=(12, 2), anchor="w")
         self.teks_ringkasan = label(sm, "", 12, wraplength=620)
         self.teks_ringkasan.pack(padx=16, pady=(0, 14), anchor="w", fill="x")
@@ -94,24 +93,23 @@ class HalamanHasil(Halaman):
 
         gp = kartu(isi)
         gp.grid(row=3, column=0, sticky="nsew", padx=(10, 4), pady=(0, 8))
-        label(gp, "Perkembangan populasi harian", 13, True).pack(padx=16, pady=(12, 0), anchor="w")
+        label(gp, "Perkembangan populasi harian (kolam utama)", 13, True).pack(padx=16, pady=(12, 0), anchor="w")
         self.fig1, (self.ax1,), self.kv1 = charts.buat_kanvas(gp, 5.6, 3.3)
         self.kv1.get_tk_widget().pack(fill="both", expand=True, padx=8, pady=(0, 8))
         gb = kartu(isi)
         gb.grid(row=3, column=1, sticky="nsew", padx=(4, 0), pady=(0, 8))
-        label(gb, "Jumlah tiap kategori: awal dan akhir", 13, True).pack(padx=16, pady=(12, 0), anchor="w")
+        label(gb, "Jumlah tiap kategori di kolam: awal dan akhir", 13, True).pack(padx=16, pady=(12, 0), anchor="w")
         self.fig2, (self.ax2,), self.kv2 = charts.buat_kanvas(gb, 4.6, 3.3)
         self.kv2.get_tk_widget().pack(fill="both", expand=True, padx=8, pady=(0, 8))
 
         lg = kartu(isi)
         lg.grid(row=4, column=0, columnspan=2, sticky="nsew", padx=10, pady=(0, 8))
         label(lg, "Log aktivitas harian", 13, True).pack(padx=16, pady=(12, 4), anchor="w")
-        self.tabel = Tabel(lg, [("Hari", 55, "center"), ("Di kolam", 75, "center"),
-                                ("Tersortir", 75, "center"), ("Total hidup", 80, "center"),
-                                ("Bongsor", 80, "center"), ("Normal", 80, "center"),
-                                ("Kuntet", 80, "center"), ("Dimangsa", 75, "center"),
-                                ("Kepadatan ekor/m²", 110, "center"), ("Pakan (g)", 85, "center"),
-                                ("Pakan", 75, "center"), ("Catatan strategi", 350, "w")], tinggi=9)
+        self.tabel = Tabel(lg, [("Hari", 55, "center"), ("Kolam", 75, "center"),
+                                ("Tersortir", 80, "center"), ("Bongsor", 75, "center"),
+                                ("Normal", 75, "center"), ("Kuntet", 75, "center"),
+                                ("Dimangsa", 80, "center"), ("Pakan", 85, "center"),
+                                ("Catatan strategi", 360, "w")], tinggi=9)
         self.tabel.pack(fill="x", padx=14, pady=(0, 14))
 
         aksi = ctk.CTkFrame(isi, fg_color="transparent")
@@ -145,36 +143,32 @@ class HalamanHasil(Halaman):
                                ("Cukup", theme.WARN_LIGHT, theme.BROWN_DARK) if h.survival >= 70 else
                                ("Perlu diperbaiki", theme.DANGER_LIGHT, "#7A2D1E"))
         self.chip_nilai.configure(text=tingkat, fg_color=latar, text_color=tek)
+        hari = h.ringkasan.get("hari_terjalankan", len(h.riwayat))
+        self.s_awal.set(f"{h.populasi_awal} ekor", "bibit yang ditebar")
+        sub_akhir = (f"kolam {h.populasi_akhir_kolam} + sortir {h.populasi_tersortir}"
+                     if h.populasi_tersortir > 0 else f"setelah {hari} hari")
+        self.s_akhir.set(f"{h.populasi_akhir} ekor", sub_akhir)
         persen = h.total_kanibal / h.populasi_awal * 100 if h.populasi_awal else 0
-        statistik = (
-            (f"{h.populasi_awal} ekor", "bibit yang ditebar"),
-            (f"{h.populasi_akhir_kolam} ekor", "tersisa di kolam"),
-            (f"{h.populasi_tersortir} ekor", "dipisah dengan aman"),
-            (f"{h.total_populasi_hidup} ekor", "kolam + hasil sortir"),
-            (f"{h.total_kanibal} ekor", f"{persen:.1f}% dari populasi awal".replace(".", ",")),
-            (f"{h.fcr:.2f}", "Feed Conversion Ratio"),
-            (f"{h.total_pakan_kg:.3f} kg", "total pakan"),
-            (f"{h.luas_m2:g} m²", "luas kolam"),
-        )
-        for stat, (nilai, sub) in zip(self.statistik, statistik):
-            stat.set(nilai, sub)
+        self.s_hilang.set(f"{h.total_kanibal} ekor", f"{persen:.1f}% dari populasi awal".replace(".", ","))
+        if h.fcr > 0:
+            self.s_fcr.set(f"{h.fcr:.2f}".replace(".", ","),
+                           f"pakan {h.total_pakan_kg:.2f} kg".replace(".", ","))
+        else:
+            self.s_fcr.set("–", "belum dihitung")
         self.teks_ringkasan.configure(text=ringkasan_bahasa_awam(h))
         hari_x, data = h.deret_populasi()
-        _, total_hidup = h.deret_total_hidup()
-        charts.gambar_populasi_harian(
-            self.fig1, self.ax1, self.kv1, hari_x, data, total_hidup=total_hidup)
+        charts.gambar_populasi_harian(self.fig1, self.ax1, self.kv1, hari_x, data)
         charts.gambar_awal_akhir(self.fig2, self.ax2, self.kv2, h.jumlah_awal_kategori(),
                                  h.jumlah_akhir_kategori())
         baris, tag = [], []
         for r in h.riwayat:
             d = r["detail_kategori"]
-            total_hidup = int(r["total_populasi_kolam"]) + int(r.get("total_tersortir", 0))
-            baris.append((r["hari"], r["total_populasi_kolam"], r.get("total_tersortir", 0),
-                          total_hidup,
+            pop_kolam = r.get("total_populasi_kolam", r.get("total_populasi", 0))
+            tersortir = r.get("total_tersortir", 0)
+            baris.append((r["hari"], pop_kolam, tersortir,
                           d.get("LeleBongsor", {}).get("jumlah", 0), d.get("LeleNormal", {}).get("jumlah", 0),
                           d.get("LeleKuntet", {}).get("jumlah", 0),
-                          r["korban_kanibal"], f"{r['kepadatan_ekor_m2']:g}",
-                          f"{r['pakan_harian_g']:g}", "Cukup" if r["pakan_cukup"] else "Terbatas",
+                          r["korban_kanibal"], "Cukup" if r["pakan_cukup"] else "Terbatas",
                           r["catatan_strategi"]))
             tag.append(("korban",) if r["korban_kanibal"] else (("sortir",) if str(r["catatan_strategi"]).startswith("Sortir dijalankan") else ()))
         self.tabel.isi(baris, tag)
@@ -186,8 +180,7 @@ class HalamanHasil(Halaman):
         try:
             sumber = self.app.data.penyimpanan.ekspor_csv(h)
         except (InputTidakValidError, OSError) as e:
-            pesan = pesan_validasi(e) if isinstance(e, InputTidakValidError) else str(e)
-            self.app.notifikasi.tampil(f"Ekspor gagal: {pesan}", "galat")
+            self.app.notifikasi.tampil(f"Ekspor gagal: {getattr(e, 'pesan', e)}", "galat")
             return
         tujuan = filedialog.asksaveasfilename(
             title="Simpan ekspor CSV", defaultextension=".csv", initialfile=sumber.name,

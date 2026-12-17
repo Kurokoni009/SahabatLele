@@ -78,7 +78,7 @@ class PondView(tk.Canvas):
     def _jumlah_ikon(self, jumlah: int) -> int:
         return 0 if jumlah <= 0 else max(1, int(round(jumlah / self.k)))
 
-    _UKURAN_ACUAN = {"LeleBongsor": 6.5, "LeleNormal": 5.5, "LeleKuntet": 4.8}
+    _UKURAN_ACUAN = {"LeleBongsor": 8.0, "LeleNormal": 6.0, "LeleKuntet": 4.0}
 
     @classmethod
     def _faktor_ukuran(cls, kat: str, u: float, u0: float) -> float:
@@ -382,7 +382,7 @@ class PondView(tk.Canvas):
                 for yy in range(int(y0), int(y1), 14):
                     self.create_rectangle(nx - 10, yy, nx + 10, yy + 3, fill=theme.BROWN_LIGHT,
                                           outline="", tags="fx")
-            teks = "SORTIR: ukuran dirapatkan" if u > 0.3 else "SORTIR berjalan..."
+            teks = "SORTIR: bongsor dipisah" if u > 0.3 else "SORTIR berjalan..."
             self.create_rectangle(self._lw / 2 - 130, 30, self._lw / 2 + 130, 58,
                                   fill=theme.BROWN_LIGHT, outline=theme.BROWN_DARK, width=2, tags="fx")
             self.create_text(self._lw / 2, 44, text=teks, fill=theme.BROWN_DARK,

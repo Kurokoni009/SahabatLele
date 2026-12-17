@@ -50,7 +50,7 @@ class HalamanDashboard(Halaman):
         baris.grid(row=1, column=0, columnspan=2, sticky="ew", padx=10, pady=(0, 8))
         for i in range(5):
             baris.grid_columnconfigure(i, weight=1, uniform="stat")
-        self.stat_total = KartuStat(baris, "Populasi akhir", warna=theme.SAGE_DARK)
+        self.stat_total = KartuStat(baris, "Total hidup akhir", warna=theme.SAGE_DARK)
         self.stat_kat = {k: KartuStat(baris, theme.NAMA_KATEGORI[k], warna=theme.WARNA_KATEGORI[k],
                                       kategori=k) for k in KATEGORI}
         self.stat_survival = KartuStat(baris, "Survival rate", warna=theme.WATER_DARK)
@@ -61,8 +61,8 @@ class HalamanDashboard(Halaman):
         kenal = kartu(b)
         kenal.grid(row=2, column=0, columnspan=2, sticky="ew", padx=10, pady=(0, 14))
         label(kenal, "Kenali tiga ukuran bibit lele", 15, True).pack(fill="x", padx=16, pady=(14, 0))
-        petunjuk(kenal, "Ukuran yang berbeda dalam satu kolam adalah pemicu utama kanibalisme. "
-                        "Ikan besar memangsa ikan kecil, terutama saat pakan kurang.", 900
+        petunjuk(kenal, "Rasio ukuran predator/mangsa ≥ 1,40x dalam satu kolam memicu kanibalisme. "
+                        "Ikan besar memangsa ikan kecil, terutama saat pakan defisit.", 900
                  ).pack(fill="x", padx=16, pady=(0, 6))
         deret = ctk.CTkFrame(kenal, fg_color="transparent")
         deret.pack(fill="x", padx=10, pady=(0, 14))
@@ -117,17 +117,22 @@ class HalamanDashboard(Halaman):
         akhir = h.jumlah_akhir_kategori()
         awal = h.jumlah_awal_kategori() or {}
         det = h.riwayat[-1]["detail_kategori"] if h.riwayat else {}
-        ukuran = {k: det.get(k, {}).get("ukuran_rata2_cm", 1.0) for k in KATEGORI}
+        ukuran = {
+            k: det.get(k, {}).get("ukuran_rata2_cm", det.get(k, {}).get("ukuran_rata2", 1.0))
+            for k in KATEGORI
+        }
         ukuran_awal = h.ringkasan.get("ukuran_awal_kategori") or ukuran
         self.kolam.atur_kolam(jenis if jenis in ("Terpal", "Beton", "Tanah") else "Terpal")
         self.kolam.mulai_sesi(akhir, ukuran, ukuran_awal)
         self.keterangan_kolam.configure(text=f"Kolam pada akhir simulasi «{h.nama}»")
-        self.stat_total.set(
-            f"{h.total_populasi_hidup} ekor",
-            f"total hidup; {h.populasi_akhir_kolam} ekor di kolam")
+        sub_total = (f"kolam {h.populasi_akhir_kolam} + sortir {h.populasi_tersortir}"
+                     if h.populasi_tersortir > 0 else f"dari {h.populasi_awal} ekor di awal")
+        self.stat_total.set(f"{h.populasi_akhir} ekor", sub_total)
         for k in KATEGORI:
             sub = f"dari {awal[k]} ekor" if k in awal else ""
-            self.stat_kat[k].set(f"{akhir[k]} ekor", sub)
+            if k == "LeleBongsor" and h.populasi_tersortir > 0:
+                sub += f" (+{h.populasi_tersortir} sortir)"
+            self.stat_kat[k].set(f"{akhir[k]} ekor", sub.strip())
         self.stat_survival.set(f"{h.survival:.1f}%".replace(".", ","), "bibit yang bertahan")
         self._isi_terakhir(h)
 
@@ -143,10 +148,9 @@ class HalamanDashboard(Halaman):
                  290).pack(fill="x", pady=(0, 6))
         baris = [
             ("Durasi", f"{h.ringkasan.get('hari_terjalankan', len(h.riwayat))} hari"),
-            ("Populasi hidup", f"{h.total_populasi_hidup} ekor"),
-            ("Di kolam / tersortir", f"{h.populasi_akhir_kolam} / {h.populasi_tersortir} ekor"),
+            ("Populasi", f"{h.populasi_awal} → {h.populasi_akhir} ekor"),
             ("Dimangsa", f"{h.total_kanibal} ekor"),
-            ("FCR / total pakan", f"{h.fcr:.2f} / {h.total_pakan_kg:.3f} kg"),
+            ("FCR", f"{h.fcr:.2f}".replace(".", ",") if h.fcr > 0 else "–"),
             ("Waktu", h.dibuat_pada.replace("T", " ")[:16]),
         ]
         for nama, nilai in baris:

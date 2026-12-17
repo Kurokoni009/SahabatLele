@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 import tkinter as tk
 from dataclasses import replace
 
@@ -16,9 +15,9 @@ from ui.widgets import (chip, dropdown, entry, judul_kartu, kartu, kotak_galat, 
                         label_ikan, petunjuk, segmen, slider, tombol)
 
 PETUNJUK_KOLAM = {
-    "Terpal": "Mudah dipasang dan murah. Cocok untuk skala kecil sampai menengah.",
-    "Beton": "Awet dan mudah dibersihkan. Biaya awal paling besar.",
-    "Tanah": "Alami dan murah, tetapi sulit dikendalikan dan dibersihkan.",
+    "Terpal": "Baseline standar bak bulat (risiko lingkungan 1,00x). Mudah dipasang dan dikelola.",
+    "Beton": "Dinding keras & air lebih jernih (risiko agresi 1,15x, pertumbuhan 0,98x).",
+    "Tanah": "Kekeruhan & substrat alami meredam visibilitas pemangsaan (risiko lingkungan 0,85x).",
 }
 
 
@@ -116,7 +115,7 @@ class HalamanKonfigurasi(Halaman):
             label(sel, theme.NAMA_KATEGORI[kat].replace("Lele ", ""), 11, warna=theme.MUTED).pack(anchor="w")
             entry(sel, self.v[kunci], 90).pack(anchor="w")
         petunjuk(k, f"Rentang {ctl.UKURAN_MIN:g}–{ctl.UKURAN_MAKS:g} cm. Urutan harus Bongsor ≥ Normal ≥ Kuntet. "
-                    "Makin besar rasio ukurannya, makin tinggi risiko kanibalisme.", 520
+                    "Rasio Bongsor/Kuntet ≥ 1,40x memicu kanibalisme.", 520
                  ).pack(anchor="w", padx=16, pady=(4, 14))
 
     def _slider_persen(self, f, kunci: str):
@@ -131,10 +130,10 @@ class HalamanKonfigurasi(Halaman):
         k = kartu(kiri)
         k.pack(fill="x", pady=(0, 8))
         judul_kartu(k, "3", "Pakan dan Waktu").pack(anchor="w", padx=16, pady=(14, 4))
-        f = self._baris(k, "Porsi pakan harian (% bobot ikan)",
+        f = self._baris(k, "Porsi pakan harian (% biomassa)",
                         lambda f: self._slider_porsi(f),
-                        f"Jumlah pakan per hari dibanding berat ikan. Mulai {ctl.AMBANG_PAKAN_CUKUP:g}% "
-                        "dianggap cukup. Di bawah itu ikan lapar dan lebih agresif.")
+                        f"Dosis pakan harian dibanding bobot total ikan (rujukan: 5,5% cukup vs 2,5% defisit). "
+                        f"Mulai {ctl.AMBANG_PAKAN_CUKUP:g}% dianggap cukup; di bawah itu ikan lapar dan agresif.")
         self.chip_pakan = chip(f, "", theme.SAGE_LIGHT, theme.SAGE_DEEP)
         self.chip_pakan.pack(anchor="w", pady=(6, 0))
         self._baris(k, "Durasi simulasi (hari)", lambda f: entry(f, self.v["durasi"], 110),
@@ -160,20 +159,20 @@ class HalamanKonfigurasi(Halaman):
         self.param.pack(fill="x", padx=16, pady=(6, 0))
         self.p_sortir = ctk.CTkFrame(self.param, fg_color="transparent")
         self.p_bertahap = ctk.CTkFrame(self.param, fg_color="transparent")
-        for teks, kunci, hint in (("Sortir tiap berapa hari?", "interval", "Contoh: 14 = sortir dua minggu sekali."),
-                                  ("Ambang Rasio Ukuran (x)", "ambang",
-                                   "Sortir dijalankan jika panjang ikan terbesar dibagi terkecil mencapai rasio ini (lebih dari 1,0).")):
+        for teks, kunci, hint in (("Sortir tiap berapa hari?", "interval", "Rujukan Mwangi et al. (2020): 14 hari (2 minggu sekali)."),
+                                  ("Ambang rasio ukuran (x)", "ambang",
+                                   "Rasio panjang terbesar dibagi terkecil (harus > 1,0; rujukan kritis: 1,40).")):
             self._baris(self.p_sortir, teks, lambda f, kk=kunci: entry(f, self.v[kk], 110), hint, 480)
         self._baris(self.p_bertahap, "Pakan penuh mulai hari ke-", lambda f: entry(f, self.v["transisi"], 110),
                     "Sebelum hari ini, pakan dibatasi sesuai porsi pakan di atas.", 480)
-        self._baris(k, "Kerawanan kanibalisme", lambda f: self._slider_sens(f),
-                    "Seberapa mudah ikan besar memangsa ikan kecil. Biarkan di tengah jika ragu.")
+        self._baris(k, "Sensitivitas kanibalisme", lambda f: self._slider_sens(f),
+                    "Pengali laju pemangsaan saat rasio ukuran ≥ 1,40x (standar mesin: 0,04).")
         ctk.CTkFrame(k, fg_color="transparent", width=1, height=8).pack()
 
     def _slider_sens(self, f):
         w = ctk.CTkFrame(f, fg_color="transparent")
-        slider(w, 0.02, 0.12, self.v["sens"], 10, lebar=280).pack(side="left")
-        self.lb_sens = label(w, "", 12, True, width=80)
+        slider(w, 0.01, 0.10, self.v["sens"], 9, lebar=280).pack(side="left")
+        self.lb_sens = label(w, "", 12, True, width=90)
         self.lb_sens.pack(side="left", padx=(10, 0))
         return w
 
@@ -216,8 +215,6 @@ class HalamanKonfigurasi(Halaman):
             n = float(teks)
         except ValueError:
             raise InputTidakValidError(f"{nama} harus berupa angka (contoh: 10).", field=field) from None
-        if not math.isfinite(n):
-            raise InputTidakValidError(f"{nama} harus berupa angka yang valid.", field=field)
         if bulat:
             if n != int(n):
                 raise InputTidakValidError(f"{nama} harus bilangan bulat.", field=field)
@@ -238,8 +235,7 @@ class HalamanKonfigurasi(Halaman):
             durasi_hari=self._angka("durasi", "durasi_hari", "Durasi", True),
             strategi=v["strategi"].get(),
             interval_sortir=self._angka("interval", "interval_sortir", "Interval sortir", True),
-            ambang_rasio_ukuran=self._angka(
-                "ambang", "ambang_rasio_ukuran", "Ambang rasio ukuran"),
+            ambang_rasio=self._angka("ambang", "ambang_rasio", "Ambang rasio ukuran"),
             hari_transisi=self._angka("transisi", "hari_transisi", "Hari transisi", True),
             sensitivitas=round(v["sens"].get(), 3))
 
@@ -251,21 +247,12 @@ class HalamanKonfigurasi(Halaman):
         v["ub"].set(f"{c.ukuran_bongsor:g}"); v["un"].set(f"{c.ukuran_normal:g}")
         v["uk"].set(f"{c.ukuran_kuntet:g}"); v["porsi"].set(c.porsi_pakan_persen)
         v["durasi"].set(str(c.durasi_hari)); v["strategi"].set(c.strategi)
-        v["interval"].set(str(c.interval_sortir))
-        v["ambang"].set(f"{c.ambang_rasio_ukuran:.2f}")
+        v["interval"].set(str(c.interval_sortir)); v["ambang"].set(f"{c.ambang_rasio:g}")
         v["transisi"].set(str(c.hari_transisi)); v["sens"].set(c.sensitivitas)
 
     def _standar(self) -> None:
         nama = self.v["nama"].get()
-        if self._tertunda:
-            self.after_cancel(self._tertunda)
-            self._tertunda = None
-        self._membangun = True
-        try:
-            self._memuat(replace(KonfigurasiSimulasi(), nama_skenario=nama or "Skenario 1"))
-        finally:
-            self._membangun = False
-        self._pratinjau()
+        self._memuat(replace(KonfigurasiSimulasi(), nama_skenario=nama or "Skenario 1"))
         self.app.notifikasi.tampil("Pengaturan dikembalikan ke nilai standar.", "info")
 
     def _jadwalkan(self) -> None:
@@ -298,11 +285,12 @@ class HalamanKonfigurasi(Halaman):
         porsi = round(v["porsi"].get(), 1)
         self.lb_porsi.configure(text=f"{porsi:g}%")
         cukup = porsi >= ctl.AMBANG_PAKAN_CUKUP
-        self.chip_pakan.configure(text="Pakan cukup" if cukup else "Pakan terbatas: risiko naik",
+        self.chip_pakan.configure(text="Pakan cukup (5,5%)" if cukup else "Pakan terbatas (2,5%): risiko naik",
                                   fg_color=theme.SAGE_LIGHT if cukup else theme.WARN_LIGHT,
                                   text_color=theme.SAGE_DEEP if cukup else theme.BROWN_DARK)
         s = v["sens"].get()
-        self.lb_sens.configure(text="Rendah" if s < 0.045 else ("Sedang" if s < 0.085 else "Tinggi"))
+        tingkat_s = "Rendah" if s < 0.035 else ("Standar" if s < 0.065 else "Tinggi")
+        self.lb_sens.configure(text=f"{tingkat_s} ({s:.2f})")
         try:
             cfg = self._baca()
         except InputTidakValidError as e:
@@ -323,8 +311,7 @@ class HalamanKonfigurasi(Halaman):
 
     def _tampil_galat(self, e) -> None:
         self.status.configure(text="Ada isian yang perlu diperbaiki:", text_color=theme.DANGER)
-        pesan = ctl.pesan_validasi(e)
-        self.galat.teks.configure(text=pesan)
+        self.galat.teks.configure(text=getattr(e, "pesan", str(e)))
         self.galat.pack(fill="x", padx=16, pady=(0, 4), after=self.status)
 
     def _perbarui_distribusi(self, cfg: KonfigurasiSimulasi) -> None:
@@ -356,7 +343,7 @@ class HalamanKonfigurasi(Halaman):
             ctl.validasi(cfg)
         except InputTidakValidError as e:
             self._tampil_galat(e)
-            self.app.notifikasi.tampil(ctl.pesan_validasi(e), "galat", 6)
+            self.app.notifikasi.tampil(getattr(e, "pesan", str(e)), "galat", 6)
             return
         self.app.data.cfg = cfg
         self.app.mulai_simulasi()

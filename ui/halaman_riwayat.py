@@ -7,7 +7,7 @@ import customtkinter as ctk
 
 from models.exceptions import InputTidakValidError
 from ui import charts, theme
-from ui.controller import HasilSimulasi, pesan_validasi
+from ui.controller import HasilSimulasi
 from ui.halaman import Halaman
 from ui.widgets import Tabel, chip, kartu, label, petunjuk, tombol
 
@@ -31,7 +31,7 @@ class HalamanRiwayat(Halaman):
         self.jumlah.pack(side="left", padx=8)
         tombol(atas, "Muat Ulang", self.muat, "sekunder", 110, 30).pack(side="right")
         self.tabel = Tabel(kiri, [("Tanggal", 150, "w"), ("Skenario", 150, "w"), ("Strategi", 230, "w"),
-                                  ("Survival", 90, "center"), ("Hidup", 70, "center")], tinggi=14)
+                                  ("Survival", 90, "center"), ("Akhir", 70, "center")], tinggi=14)
         self.tabel.pack(fill="both", expand=True, padx=14, pady=(0, 6))
         self.tabel.tree.bind("<<TreeviewSelect>>", self._pilih)
         self.kosong = petunjuk(kiri, "Belum ada simulasi tersimpan. Selesaikan satu simulasi dan hasilnya "
@@ -67,7 +67,7 @@ class HalamanRiwayat(Halaman):
         for h in self.daftar:
             baris.append((h.dibuat_pada.replace("T", " ")[:16], h.nama,
                           h.ringkasan.get("strategi_ringkas", h.ringkasan.get("strategi", "")),
-                          f"{h.survival:.1f}%", f"{h.total_populasi_hidup}"))
+                          f"{h.survival:.1f}%", f"{h.populasi_akhir}"))
         self.tabel.isi(baris)
         self.jumlah.configure(text=str(len(self.daftar)))
         if self.daftar:
@@ -94,22 +94,16 @@ class HalamanRiwayat(Halaman):
         for nama, nilai in (
             ("Strategi", h.ringkasan.get("strategi_ringkas", h.ringkasan.get("strategi", "–"))),
             ("Survival rate", f"{h.survival:.1f}%"),
-            ("Di kolam / tersortir",
-             f"{h.populasi_akhir_kolam} / {h.populasi_tersortir} ekor"),
-            ("Total hidup", f"{h.total_populasi_hidup} ekor"),
+            ("Populasi", f"{h.populasi_awal} → {h.populasi_akhir} ekor"),
             ("Dimangsa", f"{h.total_kanibal} ekor"),
             ("Durasi", f"{h.ringkasan.get('hari_terjalankan', len(h.riwayat))} hari"),
-            ("FCR / pakan", f"{h.fcr:.2f} / {h.total_pakan_kg:.3f} kg"),
-            ("Luas kolam", f"{h.luas_m2:g} m²"),
         ):
             f = ctk.CTkFrame(self.rincian, fg_color="transparent")
             f.pack(fill="x", pady=1)
             label(f, nama, 11, warna=theme.MUTED, width=90).pack(side="left")
             label(f, nilai, 12, True, wraplength=230).pack(side="left")
         hari, data = h.deret_populasi()
-        _, total_hidup = h.deret_total_hidup()
-        charts.gambar_populasi_harian(
-            self.fig, self.ax, self.kv, hari, data, kompak=True, total_hidup=total_hidup)
+        charts.gambar_populasi_harian(self.fig, self.ax, self.kv, hari, data, kompak=True)
 
     def _buka(self) -> None:
         if self.terpilih:
@@ -122,8 +116,7 @@ class HalamanRiwayat(Halaman):
         try:
             sumber = self.app.data.penyimpanan.ekspor_csv(h)
         except (InputTidakValidError, OSError) as e:
-            pesan = pesan_validasi(e) if isinstance(e, InputTidakValidError) else str(e)
-            self.app.notifikasi.tampil(f"Ekspor gagal: {pesan}", "galat")
+            self.app.notifikasi.tampil(f"Ekspor gagal: {getattr(e, 'pesan', e)}", "galat")
             return
         tujuan = filedialog.asksaveasfilename(title="Simpan ekspor CSV", defaultextension=".csv",
                                               initialfile=sumber.name, filetypes=[("CSV", "*.csv")])

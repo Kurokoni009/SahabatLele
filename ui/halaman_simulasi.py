@@ -6,8 +6,7 @@ import customtkinter as ctk
 
 from models.exceptions import InputTidakValidError
 from ui import theme
-from ui.controller import (KATEGORI, PeristiwaHari, SesiSimulasi, pesan_validasi,
-                           tingkat_risiko)
+from ui.controller import KATEGORI, PeristiwaHari, SesiSimulasi, tingkat_risiko
 from ui.halaman import Halaman
 from ui.pond_view import PondView
 from ui.widgets import (MeterRisiko, chip, kartu, label, label_ikan, petunjuk, segmen, tombol)
@@ -15,9 +14,9 @@ from ui.widgets import (MeterRisiko, chip, kartu, label, label_ikan, petunjuk, s
 INTERVAL_HARI_MS = {"1x": 1500, "2x": 750, "4x": 350}
 KECEPATAN_RENANG = {"1x": 1.0, "2x": 1.5, "4x": 2.2}
 KETERANGAN_RISIKO = {
-    "Rendah": "Rasio ukuran rendah atau pakan cukup. Ikan relatif aman.",
-    "Sedang": "Rasio ukuran mulai meningkat. Pertimbangkan sortir atau tambah pakan.",
-    "Tinggi": "Ikan kecil sangat rawan dimangsa. Sortir dan cukupi pakan.",
+    "Rendah": "Rasio ukuran masih di bawah 1,40x. Ikan relatif aman dari kanibalisme.",
+    "Sedang": "Rasio ukuran sudah melewati 1,40x. Pertimbangkan sortir atau cukupi pakan.",
+    "Tinggi": "Rasio ukuran tinggi dan tekanan pakan/kepadatan besar. Ikan kecil sangat rawan dimangsa.",
 }
 
 
@@ -118,11 +117,13 @@ class HalamanSimulasi(Halaman):
             ukuran.pack(fill="x")
             self.baris_kat[kat] = {"jumlah": jumlah, "ukuran": ukuran}
         tot = ctk.CTkFrame(k, fg_color="transparent")
-        tot.pack(fill="x", padx=14, pady=(6, 12))
-        self.label_total = label(tot, "Di kolam 0 · tersortir 0 · hidup 0", 11, True)
+        tot.pack(fill="x", padx=14, pady=(6, 2))
+        self.label_total = label(tot, "Total 0 ekor", 12, True)
         self.label_total.pack(side="left")
         self.label_sr = label(tot, "", 12, True, warna=theme.SAGE_DARK)
         self.label_sr.pack(side="right")
+        self.label_tersortir = label(k, "", 11, warna=theme.BROWN_DARK)
+        self.label_tersortir.pack(fill="x", padx=14, pady=(0, 10))
 
     def _bangun_status(self, p) -> None:
         k = kartu(p)
@@ -133,10 +134,8 @@ class HalamanSimulasi(Halaman):
         label(f, "Pakan", 11, warna=theme.MUTED, width=60).pack(side="left")
         self.chip_pakan = chip(f, "–", theme.PANEL_ALT)
         self.chip_pakan.pack(side="left")
-        self.label_pakan_gram = label(k, "Pakan harian: – g", 11, warna=theme.MUTED)
-        self.label_pakan_gram.pack(fill="x", padx=14, pady=(4, 0))
         self.label_kepadatan = label(k, "", 11, warna=theme.MUTED)
-        self.label_kepadatan.pack(fill="x", padx=14, pady=(2, 6))
+        self.label_kepadatan.pack(fill="x", padx=14, pady=(4, 6))
         label(k, "Risiko kanibalisme besok", 11, warna=theme.MUTED).pack(fill="x", padx=14)
         self.meter = MeterRisiko(k, 300)
         self.meter.pack(padx=14, pady=(4, 2), anchor="w")
@@ -168,8 +167,7 @@ class HalamanSimulasi(Halaman):
             self.sesi = SesiSimulasi(self.app.data.cfg)
         except InputTidakValidError as e:
             self.sesi = None
-            self.app.notifikasi.tampil(
-                f"Pengaturan belum valid: {pesan_validasi(e)}", "galat", 6)
+            self.app.notifikasi.tampil(f"Pengaturan belum valid: {getattr(e, 'pesan', e)}", "galat", 6)
             self.after(50, lambda: self.app.tampilkan("konfigurasi"))
             return False
         s = self.sesi
@@ -240,7 +238,7 @@ class HalamanSimulasi(Halaman):
             ev = self.sesi.langkah()
         except InputTidakValidError as e:
             self._jeda()
-            self.app.notifikasi.tampil(pesan_validasi(e), "galat")
+            self.app.notifikasi.tampil(getattr(e, "pesan", str(e)), "galat")
             return
         self.kolam.terapkan_peristiwa(ev, durasi_tick=int(interval * 0.8 / 33))
         self.kolam.set_hud(f"HARI {ev.hari}/{self.sesi.durasi}")
@@ -278,6 +276,7 @@ class HalamanSimulasi(Halaman):
     def _perbarui_panel(self, ev: PeristiwaHari | None) -> None:
         s = self.sesi
         jumlah, ukuran = (ev.jumlah, ev.ukuran) if ev else (s.jumlah_sekarang(), s.ukuran_sekarang())
+        tersortir = ev.tersortir if ev else s.engine.strategi.total_tersortir
         self.label_hari.configure(text=f"Hari {s.hari} dari {s.durasi}")
         self.progres.set(s.hari / s.durasi if s.durasi else 0)
         for kat in KATEGORI:
@@ -288,27 +287,27 @@ class HalamanSimulasi(Halaman):
                 text_color=theme.TEXT if jumlah[kat] > 0 else theme.MUTED)
             self.baris_kat[kat]["ukuran"].configure(
                 text=f"Rata-rata {ukuran[kat]:.1f} cm" + (f"  (+{tambah:.1f})" if tambah > 0.05 else ""))
-        total = sum(jumlah.values())
+        total_kolam = sum(jumlah.values())
+        total_hidup = total_kolam + tersortir
         awal = sum(s.jumlah_awal.values())
-        tersortir = s.engine.strategi.total_tersortir
-        total_hidup = total + tersortir
-        self.label_total.configure(
-            text=f"Di kolam {total} · tersortir {tersortir} · hidup {total_hidup}")
+        self.label_total.configure(text=f"Hidup {total_hidup} dari {awal} ekor")
         sr = total_hidup / awal * 100 if awal else 0
         self.label_sr.configure(text=f"Bertahan {sr:.1f}%".replace(".", ","))
+        if tersortir > 0:
+            self.label_tersortir.configure(
+                text=f"Kolam utama: {total_kolam} ekor  ·  Petak sortir: {tersortir} ekor")
+        else:
+            self.label_tersortir.configure(text="")
         pakan = ev.pakan_cukup if ev else s.cfg.pakan_cukup
         if s.cfg.strategi == "Pakan Bertahap" and not ev:
             pakan = s.engine.strategi.evaluasi_kecukupan_pakan(s.engine.populasi, 1)
-        self.chip_pakan.configure(text="Cukup" if pakan else "Terbatas",
+        self.chip_pakan.configure(text="Cukup (5,5%)" if pakan else "Terbatas (2,5%)",
                                   fg_color=theme.SAGE_LIGHT if pakan else theme.WARN_LIGHT,
                                   text_color=theme.SAGE_DEEP if pakan else theme.BROWN_DARK)
+        kepadatan_m2 = s.engine.kolam.hitung_kepadatan_per_m2(total_kolam)
         self.label_kepadatan.configure(
-            text=f"Kepadatan {s.engine.kolam.hitung_kepadatan_per_m2(total):.1f} ekor/m² "
-                 f"({total / s.engine.kolam.kapasitas_maks * 100:.0f}% kapasitas)")
-        pakan_harian = ev.log["pakan_harian_g"] if ev else None
-        self.label_pakan_gram.configure(
-            text=f"Pakan harian: {pakan_harian:.2f} g" if pakan_harian is not None
-            else "Pakan harian: – g")
+            text=f"Kepadatan kolam {s.engine.kolam.kepadatan_saat_ini * 100:.0f}% "
+                 f"({kepadatan_m2:.0f} ekor/m²)")
         skor = 0.0 if s.selesai else s.risiko_sekarang()
         if s.selesai:
             self.label_risiko.configure(text="Simulasi selesai", text_color=theme.MUTED)

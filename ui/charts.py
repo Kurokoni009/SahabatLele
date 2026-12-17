@@ -46,15 +46,10 @@ def _selesai(fig, kanvas) -> None:
     kanvas.draw_idle()
 
 
-def gambar_populasi_harian(
-    fig, ax, kanvas, hari, data, kompak: bool = False, total_hidup=None
-) -> None:
+def gambar_populasi_harian(fig, ax, kanvas, hari, data, kompak: bool = False) -> None:
     ax.clear()
     _gaya(ax)
-    puncak_data = [max(v) for v in data.values() if v]
-    if total_hidup:
-        puncak_data.append(max(total_hidup))
-    puncak = max(puncak_data or [1]) or 1
+    puncak = max([max(v) for v in data.values() if v] or [1]) or 1
     terpakai: list[float] = []
     for k in KATEGORI:
         ax.plot(hari, data[k], color=theme.WARNA_KATEGORI[k], linewidth=2.4,
@@ -68,9 +63,6 @@ def gambar_populasi_harian(
             terpakai.append(data[k][-1] + (geser + 3) * puncak / 150)
             ax.annotate(str(data[k][-1]), (hari[-1], data[k][-1]), textcoords="offset points",
                         xytext=(6, geser), fontsize=9, color=theme.TEXT)
-    if total_hidup:
-        ax.plot(hari, total_hidup, color=theme.TEXT, linewidth=1.8, linestyle="--",
-                label="Total hidup")
     ax.set_xlabel("Hari simulasi", color=theme.MUTED, fontsize=10)
     ax.set_ylabel("Jumlah ikan (ekor)", color=theme.MUTED, fontsize=10)
     ax.set_ylim(bottom=0)
