@@ -1,0 +1,921 @@
+{
+  "dibuat_pada": "2026-12-16T22:06:11",
+  "ringkasan": {
+    "jenis_kolam": "Kolam Beton",
+    "kapasitas_maks": 1000,
+    "luas_m2": 10.0,
+    "strategi": "Sortir Rutin (Setiap 14 Hari)",
+    "sensitivitas_kanibal": 0.04,
+    "populasi_awal": 1000,
+    "populasi_akhir_kolam": 912,
+    "populasi_tersortir": 0,
+    "total_populasi_hidup": 912,
+    "total_korban_kanibal": 88,
+    "total_pakan_kg": 12.316,
+    "fcr": 0.77,
+    "hari_terjalankan": 30,
+    "survival_rate_persen": 91.2,
+    "nama_skenario": "Ternak_Simulasi_1",
+    "strategi_ringkas": "Sortir Rutin (tiap 14 hari, pakan cukup)",
+    "jumlah_awal_kategori": {
+      "LeleBongsor": 190,
+      "LeleNormal": 570,
+      "LeleKuntet": 240
+    },
+    "ukuran_awal_kategori": {
+      "LeleBongsor": 6.5,
+      "LeleNormal": 5.5,
+      "LeleKuntet": 4.8
+    },
+    "konfigurasi": {
+      "nama_skenario": "Ternak_Simulasi_1",
+      "jenis_kolam": "Beton",
+      "luas_m2": 10.0,
+      "jumlah_bibit": 1000,
+      "persen_bongsor": 19,
+      "persen_kuntet": 24,
+      "ukuran_bongsor": 6.5,
+      "ukuran_normal": 5.5,
+      "ukuran_kuntet": 4.8,
+      "porsi_pakan_persen": 3.4,
+      "durasi_hari": 30,
+      "strategi": "Sortir Rutin",
+      "interval_sortir": 14,
+      "ambang_rasio_ukuran": 2.0,
+      "hari_transisi": 10,
+      "sensitivitas": 0.04
+    }
+  },
+  "riwayat_harian": [
+    {
+      "hari": 1,
+      "total_populasi_kolam": 1000,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 1.0,
+      "kepadatan_ekor_m2": 100.0,
+      "pakan_cukup": true,
+      "pakan_harian_g": 95.46,
+      "korban_kanibal": 0,
+      "survival_rate": 100.0,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 6.79,
+          "bobot_rata2_g": 3.14
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 5.72,
+          "bobot_rata2_g": 1.87
+        },
+        "LeleKuntet": {
+          "jumlah": 240,
+          "ukuran_rata2_cm": 4.91,
+          "bobot_rata2_g": 1.18
+        }
+      }
+    },
+    {
+      "hari": 2,
+      "total_populasi_kolam": 999,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 1.0,
+      "kepadatan_ekor_m2": 100.0,
+      "pakan_cukup": true,
+      "pakan_harian_g": 106.91,
+      "korban_kanibal": 1,
+      "survival_rate": 99.9,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 7.09,
+          "bobot_rata2_g": 3.56
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 5.93,
+          "bobot_rata2_g": 2.09
+        },
+        "LeleKuntet": {
+          "jumlah": 239,
+          "ukuran_rata2_cm": 5.02,
+          "bobot_rata2_g": 1.26
+        }
+      }
+    },
+    {
+      "hari": 3,
+      "total_populasi_kolam": 997,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.999,
+      "kepadatan_ekor_m2": 99.9,
+      "pakan_cukup": true,
+      "pakan_harian_g": 119.21,
+      "korban_kanibal": 2,
+      "survival_rate": 99.7,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 7.38,
+          "bobot_rata2_g": 4.02
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 6.15,
+          "bobot_rata2_g": 2.32
+        },
+        "LeleKuntet": {
+          "jumlah": 237,
+          "ukuran_rata2_cm": 5.12,
+          "bobot_rata2_g": 1.34
+        }
+      }
+    },
+    {
+      "hari": 4,
+      "total_populasi_kolam": 995,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.997,
+      "kepadatan_ekor_m2": 99.7,
+      "pakan_cukup": true,
+      "pakan_harian_g": 132.38,
+      "korban_kanibal": 2,
+      "survival_rate": 99.5,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 7.68,
+          "bobot_rata2_g": 4.52
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 6.36,
+          "bobot_rata2_g": 2.58
+        },
+        "LeleKuntet": {
+          "jumlah": 235,
+          "ukuran_rata2_cm": 5.23,
+          "bobot_rata2_g": 1.43
+        }
+      }
+    },
+    {
+      "hari": 5,
+      "total_populasi_kolam": 993,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.995,
+      "kepadatan_ekor_m2": 99.5,
+      "pakan_cukup": true,
+      "pakan_harian_g": 146.51,
+      "korban_kanibal": 2,
+      "survival_rate": 99.3,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 7.97,
+          "bobot_rata2_g": 5.06
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 6.58,
+          "bobot_rata2_g": 2.85
+        },
+        "LeleKuntet": {
+          "jumlah": 233,
+          "ukuran_rata2_cm": 5.34,
+          "bobot_rata2_g": 1.52
+        }
+      }
+    },
+    {
+      "hari": 6,
+      "total_populasi_kolam": 991,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.993,
+      "kepadatan_ekor_m2": 99.3,
+      "pakan_cukup": true,
+      "pakan_harian_g": 161.64,
+      "korban_kanibal": 2,
+      "survival_rate": 99.1,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 8.26,
+          "bobot_rata2_g": 5.64
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 6.79,
+          "bobot_rata2_g": 3.14
+        },
+        "LeleKuntet": {
+          "jumlah": 231,
+          "ukuran_rata2_cm": 5.45,
+          "bobot_rata2_g": 1.62
+        }
+      }
+    },
+    {
+      "hari": 7,
+      "total_populasi_kolam": 989,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.991,
+      "kepadatan_ekor_m2": 99.1,
+      "pakan_cukup": true,
+      "pakan_harian_g": 177.8,
+      "korban_kanibal": 2,
+      "survival_rate": 98.9,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 8.56,
+          "bobot_rata2_g": 6.27
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 7.01,
+          "bobot_rata2_g": 3.44
+        },
+        "LeleKuntet": {
+          "jumlah": 229,
+          "ukuran_rata2_cm": 5.55,
+          "bobot_rata2_g": 1.71
+        }
+      }
+    },
+    {
+      "hari": 8,
+      "total_populasi_kolam": 986,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.989,
+      "kepadatan_ekor_m2": 98.9,
+      "pakan_cukup": true,
+      "pakan_harian_g": 195.04,
+      "korban_kanibal": 3,
+      "survival_rate": 98.6,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 8.85,
+          "bobot_rata2_g": 6.94
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 7.22,
+          "bobot_rata2_g": 3.77
+        },
+        "LeleKuntet": {
+          "jumlah": 226,
+          "ukuran_rata2_cm": 5.66,
+          "bobot_rata2_g": 1.82
+        }
+      }
+    },
+    {
+      "hari": 9,
+      "total_populasi_kolam": 983,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.986,
+      "kepadatan_ekor_m2": 98.6,
+      "pakan_cukup": true,
+      "pakan_harian_g": 213.28,
+      "korban_kanibal": 3,
+      "survival_rate": 98.3,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 9.15,
+          "bobot_rata2_g": 7.65
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 7.44,
+          "bobot_rata2_g": 4.12
+        },
+        "LeleKuntet": {
+          "jumlah": 223,
+          "ukuran_rata2_cm": 5.77,
+          "bobot_rata2_g": 1.92
+        }
+      }
+    },
+    {
+      "hari": 10,
+      "total_populasi_kolam": 980,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.983,
+      "kepadatan_ekor_m2": 98.3,
+      "pakan_cukup": true,
+      "pakan_harian_g": 232.64,
+      "korban_kanibal": 3,
+      "survival_rate": 98.0,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 9.44,
+          "bobot_rata2_g": 8.41
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 7.66,
+          "bobot_rata2_g": 4.49
+        },
+        "LeleKuntet": {
+          "jumlah": 220,
+          "ukuran_rata2_cm": 5.88,
+          "bobot_rata2_g": 2.03
+        }
+      }
+    },
+    {
+      "hari": 11,
+      "total_populasi_kolam": 977,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.98,
+      "kepadatan_ekor_m2": 98.0,
+      "pakan_cukup": true,
+      "pakan_harian_g": 253.17,
+      "korban_kanibal": 3,
+      "survival_rate": 97.7,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 9.73,
+          "bobot_rata2_g": 9.22
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 7.87,
+          "bobot_rata2_g": 4.88
+        },
+        "LeleKuntet": {
+          "jumlah": 217,
+          "ukuran_rata2_cm": 5.99,
+          "bobot_rata2_g": 2.14
+        }
+      }
+    },
+    {
+      "hari": 12,
+      "total_populasi_kolam": 974,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.977,
+      "kepadatan_ekor_m2": 97.7,
+      "pakan_cukup": true,
+      "pakan_harian_g": 274.88,
+      "korban_kanibal": 3,
+      "survival_rate": 97.4,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 10.03,
+          "bobot_rata2_g": 10.08
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 8.09,
+          "bobot_rata2_g": 5.29
+        },
+        "LeleKuntet": {
+          "jumlah": 214,
+          "ukuran_rata2_cm": 6.09,
+          "bobot_rata2_g": 2.26
+        }
+      }
+    },
+    {
+      "hari": 13,
+      "total_populasi_kolam": 971,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.974,
+      "kepadatan_ekor_m2": 97.4,
+      "pakan_cukup": true,
+      "pakan_harian_g": 297.83,
+      "korban_kanibal": 3,
+      "survival_rate": 97.1,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 10.32,
+          "bobot_rata2_g": 11.0
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 8.3,
+          "bobot_rata2_g": 5.72
+        },
+        "LeleKuntet": {
+          "jumlah": 211,
+          "ukuran_rata2_cm": 6.2,
+          "bobot_rata2_g": 2.38
+        }
+      }
+    },
+    {
+      "hari": 14,
+      "total_populasi_kolam": 968,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.971,
+      "kepadatan_ekor_m2": 97.1,
+      "pakan_cukup": true,
+      "pakan_harian_g": 322.04,
+      "korban_kanibal": 3,
+      "survival_rate": 96.8,
+      "catatan_strategi": "Jadwal sortir dicek, rasio ukuran (1.66x) masih aman (< 2.00x).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 10.62,
+          "bobot_rata2_g": 11.96
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 8.52,
+          "bobot_rata2_g": 6.18
+        },
+        "LeleKuntet": {
+          "jumlah": 208,
+          "ukuran_rata2_cm": 6.31,
+          "bobot_rata2_g": 2.51
+        }
+      }
+    },
+    {
+      "hari": 15,
+      "total_populasi_kolam": 965,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.968,
+      "kepadatan_ekor_m2": 96.8,
+      "pakan_cukup": true,
+      "pakan_harian_g": 347.54,
+      "korban_kanibal": 3,
+      "survival_rate": 96.5,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 10.91,
+          "bobot_rata2_g": 12.99
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 8.73,
+          "bobot_rata2_g": 6.66
+        },
+        "LeleKuntet": {
+          "jumlah": 205,
+          "ukuran_rata2_cm": 6.42,
+          "bobot_rata2_g": 2.64
+        }
+      }
+    },
+    {
+      "hari": 16,
+      "total_populasi_kolam": 962,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.965,
+      "kepadatan_ekor_m2": 96.5,
+      "pakan_cukup": true,
+      "pakan_harian_g": 374.37,
+      "korban_kanibal": 3,
+      "survival_rate": 96.2,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 11.2,
+          "bobot_rata2_g": 14.06
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 8.95,
+          "bobot_rata2_g": 7.17
+        },
+        "LeleKuntet": {
+          "jumlah": 202,
+          "ukuran_rata2_cm": 6.52,
+          "bobot_rata2_g": 2.78
+        }
+      }
+    },
+    {
+      "hari": 17,
+      "total_populasi_kolam": 959,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.962,
+      "kepadatan_ekor_m2": 96.2,
+      "pakan_cukup": true,
+      "pakan_harian_g": 402.56,
+      "korban_kanibal": 3,
+      "survival_rate": 95.9,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 11.5,
+          "bobot_rata2_g": 15.2
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 9.17,
+          "bobot_rata2_g": 7.7
+        },
+        "LeleKuntet": {
+          "jumlah": 199,
+          "ukuran_rata2_cm": 6.63,
+          "bobot_rata2_g": 2.92
+        }
+      }
+    },
+    {
+      "hari": 18,
+      "total_populasi_kolam": 955,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.959,
+      "kepadatan_ekor_m2": 95.9,
+      "pakan_cukup": true,
+      "pakan_harian_g": 432.14,
+      "korban_kanibal": 4,
+      "survival_rate": 95.5,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 11.79,
+          "bobot_rata2_g": 16.4
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 9.38,
+          "bobot_rata2_g": 8.26
+        },
+        "LeleKuntet": {
+          "jumlah": 195,
+          "ukuran_rata2_cm": 6.74,
+          "bobot_rata2_g": 3.06
+        }
+      }
+    },
+    {
+      "hari": 19,
+      "total_populasi_kolam": 951,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.955,
+      "kepadatan_ekor_m2": 95.5,
+      "pakan_cukup": true,
+      "pakan_harian_g": 462.99,
+      "korban_kanibal": 4,
+      "survival_rate": 95.1,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 12.09,
+          "bobot_rata2_g": 17.65
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 9.6,
+          "bobot_rata2_g": 8.84
+        },
+        "LeleKuntet": {
+          "jumlah": 191,
+          "ukuran_rata2_cm": 6.85,
+          "bobot_rata2_g": 3.21
+        }
+      }
+    },
+    {
+      "hari": 20,
+      "total_populasi_kolam": 947,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.951,
+      "kepadatan_ekor_m2": 95.1,
+      "pakan_cukup": true,
+      "pakan_harian_g": 495.28,
+      "korban_kanibal": 4,
+      "survival_rate": 94.7,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 12.38,
+          "bobot_rata2_g": 18.97
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 9.81,
+          "bobot_rata2_g": 9.45
+        },
+        "LeleKuntet": {
+          "jumlah": 187,
+          "ukuran_rata2_cm": 6.96,
+          "bobot_rata2_g": 3.37
+        }
+      }
+    },
+    {
+      "hari": 21,
+      "total_populasi_kolam": 943,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.947,
+      "kepadatan_ekor_m2": 94.7,
+      "pakan_cukup": true,
+      "pakan_harian_g": 529.05,
+      "korban_kanibal": 4,
+      "survival_rate": 94.3,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 12.67,
+          "bobot_rata2_g": 20.36
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 10.03,
+          "bobot_rata2_g": 10.08
+        },
+        "LeleKuntet": {
+          "jumlah": 183,
+          "ukuran_rata2_cm": 7.06,
+          "bobot_rata2_g": 3.52
+        }
+      }
+    },
+    {
+      "hari": 22,
+      "total_populasi_kolam": 939,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.943,
+      "kepadatan_ekor_m2": 94.3,
+      "pakan_cukup": true,
+      "pakan_harian_g": 564.32,
+      "korban_kanibal": 4,
+      "survival_rate": 93.9,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 12.97,
+          "bobot_rata2_g": 21.81
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 10.24,
+          "bobot_rata2_g": 10.75
+        },
+        "LeleKuntet": {
+          "jumlah": 179,
+          "ukuran_rata2_cm": 7.17,
+          "bobot_rata2_g": 3.69
+        }
+      }
+    },
+    {
+      "hari": 23,
+      "total_populasi_kolam": 935,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.939,
+      "kepadatan_ekor_m2": 93.9,
+      "pakan_cukup": true,
+      "pakan_harian_g": 601.14,
+      "korban_kanibal": 4,
+      "survival_rate": 93.5,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 13.26,
+          "bobot_rata2_g": 23.33
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 10.46,
+          "bobot_rata2_g": 11.44
+        },
+        "LeleKuntet": {
+          "jumlah": 175,
+          "ukuran_rata2_cm": 7.28,
+          "bobot_rata2_g": 3.86
+        }
+      }
+    },
+    {
+      "hari": 24,
+      "total_populasi_kolam": 931,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.935,
+      "kepadatan_ekor_m2": 93.5,
+      "pakan_cukup": true,
+      "pakan_harian_g": 639.54,
+      "korban_kanibal": 4,
+      "survival_rate": 93.1,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 13.56,
+          "bobot_rata2_g": 24.91
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 10.67,
+          "bobot_rata2_g": 12.16
+        },
+        "LeleKuntet": {
+          "jumlah": 171,
+          "ukuran_rata2_cm": 7.39,
+          "bobot_rata2_g": 4.03
+        }
+      }
+    },
+    {
+      "hari": 25,
+      "total_populasi_kolam": 927,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.931,
+      "kepadatan_ekor_m2": 93.1,
+      "pakan_cukup": true,
+      "pakan_harian_g": 679.54,
+      "korban_kanibal": 4,
+      "survival_rate": 92.7,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 13.85,
+          "bobot_rata2_g": 26.57
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 10.89,
+          "bobot_rata2_g": 12.91
+        },
+        "LeleKuntet": {
+          "jumlah": 167,
+          "ukuran_rata2_cm": 7.5,
+          "bobot_rata2_g": 4.21
+        }
+      }
+    },
+    {
+      "hari": 26,
+      "total_populasi_kolam": 924,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.927,
+      "kepadatan_ekor_m2": 92.7,
+      "pakan_cukup": true,
+      "pakan_harian_g": 721.18,
+      "korban_kanibal": 3,
+      "survival_rate": 92.4,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 14.14,
+          "bobot_rata2_g": 28.3
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 11.11,
+          "bobot_rata2_g": 13.7
+        },
+        "LeleKuntet": {
+          "jumlah": 164,
+          "ukuran_rata2_cm": 7.6,
+          "bobot_rata2_g": 4.39
+        }
+      }
+    },
+    {
+      "hari": 27,
+      "total_populasi_kolam": 921,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.924,
+      "kepadatan_ekor_m2": 92.4,
+      "pakan_cukup": true,
+      "pakan_harian_g": 764.73,
+      "korban_kanibal": 3,
+      "survival_rate": 92.1,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 14.44,
+          "bobot_rata2_g": 30.1
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 11.32,
+          "bobot_rata2_g": 14.51
+        },
+        "LeleKuntet": {
+          "jumlah": 161,
+          "ukuran_rata2_cm": 7.71,
+          "bobot_rata2_g": 4.58
+        }
+      }
+    },
+    {
+      "hari": 28,
+      "total_populasi_kolam": 918,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.921,
+      "kepadatan_ekor_m2": 92.1,
+      "pakan_cukup": true,
+      "pakan_harian_g": 810.0,
+      "korban_kanibal": 3,
+      "survival_rate": 91.8,
+      "catatan_strategi": "Jadwal sortir dicek, rasio ukuran (1.87x) masih aman (< 2.00x).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 14.73,
+          "bobot_rata2_g": 31.97
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 11.54,
+          "bobot_rata2_g": 15.36
+        },
+        "LeleKuntet": {
+          "jumlah": 158,
+          "ukuran_rata2_cm": 7.82,
+          "bobot_rata2_g": 4.78
+        }
+      }
+    },
+    {
+      "hari": 29,
+      "total_populasi_kolam": 915,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.918,
+      "kepadatan_ekor_m2": 91.8,
+      "pakan_cukup": true,
+      "pakan_harian_g": 857.04,
+      "korban_kanibal": 3,
+      "survival_rate": 91.5,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 15.03,
+          "bobot_rata2_g": 33.93
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 11.75,
+          "bobot_rata2_g": 16.23
+        },
+        "LeleKuntet": {
+          "jumlah": 155,
+          "ukuran_rata2_cm": 7.93,
+          "bobot_rata2_g": 4.98
+        }
+      }
+    },
+    {
+      "hari": 30,
+      "total_populasi_kolam": 912,
+      "total_tersortir": 0,
+      "kepadatan_rasio": 0.915,
+      "kepadatan_ekor_m2": 91.5,
+      "pakan_cukup": true,
+      "pakan_harian_g": 905.86,
+      "korban_kanibal": 3,
+      "survival_rate": 91.2,
+      "catatan_strategi": "Pemantauan rutin (bukan jadwal sortir).",
+      "detail_kategori": {
+        "LeleBongsor": {
+          "jumlah": 190,
+          "ukuran_rata2_cm": 15.32,
+          "bobot_rata2_g": 35.96
+        },
+        "LeleNormal": {
+          "jumlah": 570,
+          "ukuran_rata2_cm": 11.97,
+          "bobot_rata2_g": 17.14
+        },
+        "LeleKuntet": {
+          "jumlah": 152,
+          "ukuran_rata2_cm": 8.03,
+          "bobot_rata2_g": 5.19
+        }
+      }
+    }
+  ]
+}
